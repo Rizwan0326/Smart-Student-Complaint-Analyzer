@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}AI Insights - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">AI Insights</h2>
+    <p class="text-muted small mb-0">Counts from saved complaints. Duplicate rows are suggestions only and are not merged.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Complaints analyzed</span>
+            <h3 class="fw-bold mb-0">{{ total }}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-high p-3 h-100">
+            <span class="text-muted small text-uppercase">High priority</span>
+            <h3 class="fw-bold mb-0">{{ high_priority }}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Duplicate suggestions</span>
+            <h3 class="fw-bold mb-0">{{ duplicate_total }}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Similarity method</span>
+            <h3 class="fw-bold mb-0 fs-5">{{ embedding_backend }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Category chart</div>
+    <div class="card-body">
+        <div style="height: 280px;">
+            <canvas id="insightsCategoryChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Categories</div>
+            <ul class="list-group list-group-flush">
+                {% for name, count in category_counts %}
+                <li class="list-group-item d-flex justify-content-between"><span>{{ name }}</span><strong>{{ count }}</strong></li>
+                {% else %}
+                <li class="list-group-item text-muted">No complaints yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Sentiment</div>
+            <ul class="list-group list-group-flush">
+                {% for name, count in sentiment_counts %}
+                <li class="list-group-item d-flex justify-content-between"><span>{{ name }}</span><strong>{{ count }}</strong></li>
+                {% else %}
+                <li class="list-group-item text-muted">No complaints yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Departments</div>
+            <ul class="list-group list-group-flush">
+                {% for name, count in department_counts %}
+                <li class="list-group-item d-flex justify-content-between"><span>{{ name }}</span><strong>{{ count }}</strong></li>
+                {% else %}
+                <li class="list-group-item text-muted">No complaints yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Top 15 Duplicate Suggestions</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">New complaint</th>
+                    <th>Related complaint</th>
+                    <th>Similarity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in duplicates %}
+                <tr class="duplicate-suggestion-row">
+                    <td class="ps-3"><a href="{{ url_for('admin.complaint_detail', complaint_id=row.complaint_id) }}">#{{ row.complaint_id }} {{ row.complaint.title if row.complaint else '' }}</a></td>
+                    <td><a href="{{ url_for('admin.complaint_detail', complaint_id=row.related_complaint_id) }}">#{{ row.related_complaint_id }} {{ row.related.title if row.related else '' }}</a></td>
+                    <td>{{ row.similarity }}%</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center text-muted py-4">No similar complaints have been suggested yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Model evaluation on the held-out test split</div>
+    <div class="card-body">
+        {% if metrics.results %}
+        <p class="text-muted small">{{ metrics.note }} Test size: {{ metrics.test_size }}. Dataset rows used: {{ metrics.rows }}.</p>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in metrics.results %}
+                    <tr>
+                        <td>{{ row.model }}{% if row.model == metrics.selected %} (saved){% endif %}</td>
+                        <td>{{ row.accuracy }}</td>
+                        <td>{{ row.precision }}</td>
+                        <td>{{ row.recall }}</td>
+                        <td>{{ row.f1 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Evaluation has not been saved yet. Run <code>python ml/evaluate_models.py</code> from the project folder.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    initCategoryChart('insightsCategoryChart', {{ category_data | tojson }});
+});
+</script>
+{% endblock %}

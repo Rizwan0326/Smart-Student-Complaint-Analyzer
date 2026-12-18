@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Smart Student Complaint Analyzer{% endblock %}
+{% block body_class %}home-page{% endblock %}
+
+{% block content %}
+<section class="home-section home-hero" id="home">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+            <div class="home-hero-copy">
+                {% set theme_label = 'Theme' %}
+                {% include "partials/theme_switcher.html" %}
+                <span class="home-kicker">
+                    <i class="bi bi-stars"></i>Natural Language Processing Powered
+                </span>
+                <h1 class="home-hero-title">AI Smart Campus <span>Helpdesk</span></h1>
+                <p class="home-hero-lead">
+                    Describe the problem once. The helpdesk classifies it, scores sentiment and priority, and sends the ticket to the right campus office.
+                </p>
+                <div class="home-hero-actions">
+                    <a href="{{ url_for('student.new_complaint') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-send-fill me-2"></i>Submit Complaint
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
+                    </a>
+                </div>
+                <div class="home-hero-stats">
+                    <div class="home-stat"><i class="bi bi-check-circle-fill text-success"></i><strong>{{ total_complaints }}</strong> Complaints tracked</div>
+                    <div class="home-stat"><i class="bi bi-check-circle-fill text-success"></i><strong>{{ resolved_complaints }}</strong> Issues resolved</div>
+                    <div class="home-stat"><i class="bi bi-lightning-charge-fill text-warning"></i>Live classification</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card home-playground border-0">
+                <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-cpu-fill fs-5"></i>
+                        <span class="fw-bold">Interactive NLP Playground</span>
+                    </div>
+                    <span class="badge bg-white text-primary small">Live Model</span>
+                </div>
+                <div class="card-body p-4">
+                    <p class="small text-muted mb-2">Test any complaint text below to observe the NLP pipeline in action:</p>
+                    <textarea id="demo-complaint-text" class="form-control mb-3" rows="3" placeholder="Type a college complaint e.g., 'The Wi-Fi in the central library is down and not working for 2 days'"></textarea>
+
+                    <div class="mb-3">
+                        <div class="small text-muted mb-1 fw-semibold">Or try sample presets:</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="The Wi-Fi in the computer science lab is not working and disconnecting constantly.">Wi-Fi Issue</button>
+                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="Urgent emergency! Sparks and smoke coming from the electrical switchboard near classroom 302.">Electrical Hazard</button>
+                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="Food served in the hostel canteen today was stale and caused stomach pain.">Canteen Hygiene</button>
+                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="The university exam portal crashed during hall ticket download for tomorrow's exam.">Exam Portal</button>
+                        </div>
+                    </div>
+
+                    <button id="btn-demo-analyze" class="btn btn-primary w-100 mb-3">
+                        <i class="bi bi-magic me-1"></i>Analyze Complaint with NLP
+                    </button>
+
+                    <div id="demo-loading-spinner" class="text-center py-3" style="display: none;">
+                        <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                        <span class="small text-muted">Running Preprocessing, TF-IDF Vectorization & Sentiment Analysis...</span>
+                    </div>
+
+                    <div id="demo-nlp-result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" id="about">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">About</h2>
+        <p class="text-muted mb-0">A campus helpdesk that turns a written complaint into a tracked ticket for the right office.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-primary-light text-primary mb-3">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+                <h5 class="fw-bold">Students</h5>
+                <p class="small text-muted mb-0">Sign up with an institutional email, submit a title and description, and follow status updates and replies.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-info-light text-info mb-3">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h5 class="fw-bold">Department staff</h5>
+                <p class="small text-muted mb-0">Each office sees only its own queue, adds a response, and moves a complaint from Pending to In Progress or Resolved.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-success-light text-success mb-3">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h5 class="fw-bold">Administrators</h5>
+                <p class="small text-muted mb-0">Approve accounts, correct a category, reassign a department, and review charts, overdue items, and resolution time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" id="features">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Features</h2>
+        <p class="text-muted">A four-step pipeline that turns student text into a structured ticket.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-primary-light text-primary mx-auto mb-3">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+                <h5 class="fw-bold">1. Submit Grievance</h5>
+                <p class="small text-muted mb-0">Students submit complaint titles and descriptions via the portal.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-info-light text-info mx-auto mb-3">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <h5 class="fw-bold">2. NLP & ML Pipeline</h5>
+                <p class="small text-muted mb-0">Text is cleaned, lemmatized, vectorised via TF-IDF, and classified into six categories.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-warning-light text-warning mx-auto mb-3">
+                    <i class="bi bi-speedometer"></i>
+                </div>
+                <h5 class="fw-bold">3. Smart Triage</h5>
+                <p class="small text-muted mb-0">Sentiment and priority are scored, then the complaint is routed to the matching office.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="stat-icon-box bg-success-light text-success mx-auto mb-3">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <h5 class="fw-bold">4. Action & Resolution</h5>
+                <p class="small text-muted mb-0">Staff reply, update the status, and administrators review department analytics.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 p-4 bg-white rounded-3 border">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <h3 class="fw-bold mb-3">Six campus categories</h3>
+                <p class="text-muted">The classifier routes each new complaint to one office:</p>
+                <div class="row g-2 small">
+                    <div class="col-sm-6"><i class="bi bi-check2 text-primary me-1"></i>Technical Support</div>
+                    <div class="col-sm-6"><i class="bi bi-check2 text-primary me-1"></i>Fee &amp; Payment</div>
+                    <div class="col-sm-6"><i class="bi bi-check2 text-primary me-1"></i>Admissions &amp; Registration</div>
+                    <div class="col-sm-6"><i class="bi bi-check2 text-primary me-1"></i>Attendance</div>
+                    <div class="col-sm-6"><i class="bi bi-check2 text-primary me-1"></i>Classroom &amp; Laboratory Facilities</div>
+                    <div class="col-sm-6"><i class="bi bi-check2 text-primary me-1"></i>Academic &amp; Examination</div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card p-3 bg-light border-0 text-start mb-0">
+                    <h6 class="fw-bold text-dark"><i class="bi bi-code-slash text-primary me-2"></i>NLP Technical Architecture</h6>
+                    <ul class="list-unstyled small text-muted mb-0">
+                        <li class="mb-1">&bull; <strong>Text Cleaning:</strong> Lowercasing, punctuation and digit removal, tokenization</li>
+                        <li class="mb-1">&bull; <strong>Feature Extraction:</strong> WordNet lemmatization and TF-IDF unigrams and bigrams</li>
+                        <li class="mb-1">&bull; <strong>Classification:</strong> Multinomial Naive Bayes with TF-IDF</li>
+                        <li class="mb-1">&bull; <strong>Sentiment:</strong> NLTK VADER intensity scoring (-1.0 to +1.0)</li>
+                        <li>&bull; <strong>Storage:</strong> SQLAlchemy ORM with SQLite</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" id="help">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Help</h2>
+        <p class="text-muted">How to open an account and follow a complaint.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <h5 class="fw-bold">1. Create an account</h5>
+                <p class="small text-muted mb-0">Sign up with an institutional email in the form <span class="text-nowrap">242715@students.au.edu.pk</span>.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <h5 class="fw-bold">2. Wait for approval</h5>
+                <p class="small text-muted mb-0">If an administrator already added your name and email, sign up and choose your own password. Otherwise the account stays pending until it is approved.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <h5 class="fw-bold">3. Submit the issue</h5>
+                <p class="small text-muted mb-0">Write a title and a description. The model suggests a category, priority, and department. You can try a sample in the playground on Home.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <h5 class="fw-bold">4. Track the reply</h5>
+                <p class="small text-muted mb-0">Open My Complaints to see Pending, In Progress, or Resolved, plus the response thread and status history.</p>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign Up</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">Login</a>
+    </div>
+</section>
+
+<section class="home-section pb-2" id="contact">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Contact</h2>
+        <p class="text-muted">Reach the campus office that handles your complaint through the helpdesk.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3">AI Smart Campus Helpdesk</h5>
+                <p class="small text-muted">Air University students use this portal instead of a separate email address. Sign in, describe the problem, and the ticket is sent to the matching office.</p>
+                <p class="small mb-2"><i class="bi bi-envelope me-2 text-primary"></i>Use your <span class="text-nowrap">@students.au.edu.pk</span> account</p>
+                <p class="small mb-0"><i class="bi bi-building me-2 text-primary"></i>Campus offices listed on the right</p>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3">Offices</h5>
+                <div class="row g-3 small">
+                    <div class="col-sm-6"><strong>IT Department</strong><div class="text-muted">Technical Support</div></div>
+                    <div class="col-sm-6"><strong>Finance / Accounts Office</strong><div class="text-muted">Fee &amp; Payment</div></div>
+                    <div class="col-sm-6"><strong>Admissions &amp; Registration Office</strong><div class="text-muted">Admissions &amp; Registration</div></div>
+                    <div class="col-sm-6"><strong>Academic Affairs / Department Office</strong><div class="text-muted">Attendance</div></div>
+                    <div class="col-sm-6"><strong>Facilities &amp; Maintenance</strong><div class="text-muted">Classroom &amp; Laboratory Facilities</div></div>
+                    <div class="col-sm-6"><strong>Examination Section</strong><div class="text-muted">Academic &amp; Examination</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

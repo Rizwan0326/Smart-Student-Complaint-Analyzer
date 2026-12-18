@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration - AI Smart Campus Helpdesk{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+{% set auth_tab = 'signup' %}
+{% include "partials/auth_portal.html" %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{
+  "selected": "C_hybrid",
+  "results": {
+    "A_rules": {
+      "macro_f1": 0.7559,
+      "high_recall": 0.5682
+    },
+    "B_naive_bayes": {
+      "macro_f1": 0.9518,
+      "high_recall": 0.8864
+    },
+    "C_hybrid": {
+      "macro_f1": 0.9523,
+      "high_recall": 0.8864
+    }
+  },
+  "rows": 631,
+  "test_size": 127
+}

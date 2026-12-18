@@ -1,0 +1,59 @@
+{% if current_user.is_authenticated %}
+    {% if current_user.is_admin %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ['admin.complaints', 'admin.complaint_detail'] %}active{% endif %}" href="{{ url_for('admin.complaints') }}">Complaints</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}" href="{{ url_for('admin.analytics') }}">Analytics</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.insights' %}active{% endif %}" href="{{ url_for('admin.insights') }}">AI Insights</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.students' %}active{% endif %}" href="{{ url_for('admin.students') }}">Students</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.staff_accounts' %}active{% endif %}" href="{{ url_for('admin.staff_accounts') }}">Staff</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}">Settings</a>
+        </li>
+    {% elif current_user.is_staff %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'staff.dashboard' %}active{% endif %}" href="{{ url_for('staff.dashboard') }}">My Department</a>
+        </li>
+    {% elif not current_user.is_approved %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'student.account_status' %}active{% endif %}" href="{{ url_for('student.account_status') }}">Account Status</a>
+        </li>
+    {% else %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'student.new_complaint' %}active{% endif %}" href="{{ url_for('student.new_complaint') }}">Submit Complaint</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ['student.complaints', 'student.complaint_detail'] %}active{% endif %}" href="{{ url_for('student.complaints') }}">My Complaints</a>
+        </li>
+    {% endif %}
+{% else %}
+    <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'routes.index' %}active{% endif %}" href="{{ url_for('routes.index') }}#home" {% if in_sidebar %}data-bs-dismiss="offcanvas"{% endif %}>Home</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('routes.index') }}#about" {% if in_sidebar %}data-bs-dismiss="offcanvas"{% endif %}>About</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('routes.index') }}#features" {% if in_sidebar %}data-bs-dismiss="offcanvas"{% endif %}>Features</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('routes.index') }}#help" {% if in_sidebar %}data-bs-dismiss="offcanvas"{% endif %}>Help</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('routes.index') }}#contact" {% if in_sidebar %}data-bs-dismiss="offcanvas"{% endif %}>Contact</a>
+    </li>
+{% endif %}

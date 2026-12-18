@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint #{{ complaint.id }} - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('student.complaints') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+            <h2 class="fw-bold mb-0">Complaint #{{ complaint.id }}</h2>
+        </div>
+        <span class="text-muted small">Submitted on {{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge {{ complaint.priority|priority_badge }} px-3 py-2 fs-6">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Priority: {{ complaint.priority }}
+        </span>
+        <span class="badge {{ complaint.status|status_badge }} px-3 py-2 fs-6">
+            {{ complaint.status }}
+        </span>
+    </div>
+</div>
+
+<!-- Interactive Status Progression Timeline -->
+<div class="card p-4 mb-4 border-0 shadow-sm">
+    <h6 class="fw-bold text-muted text-uppercase mb-3 small">Status Tracking Timeline</h6>
+    <div class="status-timeline">
+        <!-- Step 1: Submitted -->
+        <div class="timeline-step completed">
+            <div class="timeline-icon"><i class="bi bi-check-lg"></i></div>
+            <div class="timeline-label">Submitted</div>
+            <div class="text-muted small">{{ complaint.created_at.strftime('%b %d') }}</div>
+        </div>
+
+        <!-- Step 2: Under Review / In Progress -->
+        {% if complaint.status in ['In Progress', 'Resolved'] %}
+            <div class="timeline-step completed">
+                <div class="timeline-icon"><i class="bi bi-gear-fill"></i></div>
+                <div class="timeline-label">In Progress</div>
+                <div class="text-muted small">Under Review</div>
+            </div>
+        {% elif complaint.status == 'Rejected' %}
+            <div class="timeline-step rejected">
+                <div class="timeline-icon"><i class="bi bi-x-lg"></i></div>
+                <div class="timeline-label">Rejected</div>
+                <div class="text-muted small">Closed</div>
+            </div>
+        {% else %}
+            <div class="timeline-step active">
+                <div class="timeline-icon"><i class="bi bi-clock"></i></div>
+                <div class="timeline-label">Pending Review</div>
+                <div class="text-muted small">Awaiting Triage</div>
+            </div>
+        {% endif %}
+
+        <!-- Step 3: Resolved -->
+        {% if complaint.status == 'Resolved' %}
+            <div class="timeline-step completed">
+                <div class="timeline-icon"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="timeline-label">Resolved</div>
+                <div class="text-muted small">{{ complaint.updated_at.strftime('%b %d') if complaint.updated_at else 'Completed' }}</div>
+            </div>
+        {% elif complaint.status == 'Rejected' %}
+            <div class="timeline-step">
+                <div class="timeline-icon"><i class="bi bi-dash"></i></div>
+                <div class="timeline-label">Resolution</div>
+                <div class="text-muted small">Closed</div>
+            </div>
+        {% else %}
+            <div class="timeline-step">
+                <div class="timeline-icon"><i class="bi bi-hourglass"></i></div>
+                <div class="timeline-label">Resolution</div>
+                <div class="text-muted small">Pending</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Complaint Details & Official Administration Response -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0 text-dark">{{ complaint.title }}</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if complaint.ai_summary %}
+                <h6 class="text-muted small fw-bold text-uppercase">Summary</h6>
+                <p class="mb-3">{{ complaint.ai_summary }}</p>
+                {% endif %}
+                <h6 class="text-muted small fw-bold text-uppercase">Complaint Description</h6>
+                <div class="p-3 bg-light rounded text-dark mb-4" style="white-space: pre-line; line-height: 1.6;">
+                    {{ complaint.description }}
+                </div>
+
+                {% include "partials/response_thread.html" %}
+                {% include "partials/status_history.html" %}
+            </div>
+        </div>
+    </div>
+
+    <!-- NLP Analysis Insights Card -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-cpu-fill fs-5"></i>
+                    <h5 class="fw-bold mb-0">NLP Analysis</h5>
+                </div>
+                <span class="badge bg-white text-primary">Confidence: {{ complaint.confidence_text }}</span>
+            </div>
+
+            <div class="card-body p-4">
+                {% if complaint.confidence_is_low %}
+                <p class="small text-muted">{{ confidence_review_note }}</p>
+                {% endif %}
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="bi bi-folder2-open me-2 text-primary"></i>Category</span>
+                        <span class="fw-bold text-dark">{{ complaint.category }}</span>
+                    </li>
+
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="bi bi-building me-2 text-primary"></i>Assigned Department</span>
+                        <span class="fw-bold text-dark">{{ complaint.department }}</span>
+                    </li>
+
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="bi bi-emoji-smile me-2 text-primary"></i>Sentiment</span>
+                        <div>
+                            <span class="badge {{ complaint.sentiment|sentiment_badge }} me-1">{{ complaint.sentiment }}</span>
+                            <span class="small text-muted">(Score: {{ complaint.sentiment_score }})</span>
+                        </div>
+                    </li>
+
+                    <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="bi bi-exclamation-triangle me-2 text-primary"></i>Calculated Priority</span>
+                        <span class="badge {{ complaint.priority|priority_badge }} px-2 py-1">{{ complaint.priority }}</span>
+                    </li>
+                </ul>
+
+                <!-- Keywords List -->
+                <div class="mb-3">
+                    <span class="text-muted small fw-bold d-block mb-2"><i class="bi bi-tags me-1 text-primary"></i>Extracted Keywords:</span>
+                    <div>
+                        {% for kw in complaint.keywords_list %}
+                            <span class="keyword-tag">{{ kw }}</span>
+                        {% else %}
+                            <span class="text-muted small">None extracted</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Viva NLP Pipeline Explanation -->
+                {% include "partials/ai_explanation.html" %}
+                {% if similar_count %}
+                <p class="small text-muted">{{ similar_count }} other campus complaint{{ 's' if similar_count != 1 else '' }} look similar. The details stay with the administrator.</p>
+                {% endif %}
+                <div class="p-3 bg-light rounded small border mt-3">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-info-circle text-primary me-1"></i>College Viva Concept:</div>
+                    <p class="text-muted mb-0 small">
+                        This classification was generated by tokenizing and lemmatizing the grievance text, keeping words such as “not” and “no”, transforming it via a <strong>TF-IDF Vectorizer</strong> (unigrams + bigrams), and predicting with <strong>Multinomial Naive Bayes</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

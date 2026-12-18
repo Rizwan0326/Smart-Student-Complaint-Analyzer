@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint #{{ complaint.id }} - {{ complaint.department }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-2">Back to queue</a>
+        <h2 class="fw-bold mb-0">Complaint #{{ complaint.id }}</h2>
+        <span class="text-muted small">{{ complaint.student.name }} ({{ complaint.student.email }})</span>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge {{ complaint.priority|priority_badge }} px-3 py-2">{{ complaint.priority }}</span>
+        <span class="badge {{ complaint.status|status_badge }} px-3 py-2">{{ complaint.status }}</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">{{ complaint.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p style="white-space: pre-line;">{{ complaint.description }}</p>
+                <div class="small text-muted">Category {{ complaint.category }} · Priority {{ complaint.priority }} · Confidence {{ complaint.confidence_text }}</div>
+                {% if complaint.needs_admin_review %}
+                <div class="small text-muted mt-2">Needs Admin Review. {{ confidence_review_note }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">Reply and update status</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('staff.update_complaint', complaint_id=complaint.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="status">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="Pending" {% if complaint.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if complaint.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="response">Response to the student</label>
+                        <textarea class="form-control" id="response" name="response" rows="4" placeholder="What your department is doing, or how it was resolved"></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        {% include "partials/response_thread.html" %}
+        {% include "partials/status_history.html" %}
+    </div>
+</div>
+{% endblock %}

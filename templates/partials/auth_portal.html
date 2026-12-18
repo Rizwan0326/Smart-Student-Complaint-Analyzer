@@ -1,0 +1,149 @@
+<section class="au-portal">
+    <div class="container">
+        <div class="row align-items-center g-4 g-xl-5">
+            <div class="col-lg-7 au-portal-hero">
+                <span class="au-pill">
+                    <i class="bi bi-airplane-fill"></i> AI-Powered Helpdesk
+                </span>
+                <h1 class="au-hero-title">
+                    AI Smart<br>Campus <span>Helpdesk</span>
+                </h1>
+                <p class="au-hero-lead">
+                    Report issues, track progress and get intelligent assistance — all in one place.
+                </p>
+
+                <div class="au-feature-grid">
+                    <div class="au-feature">
+                        <i class="bi bi-cpu"></i>
+                        <strong>AI Classification</strong>
+                        <span>Smart Analysis</span>
+                    </div>
+                    <div class="au-feature">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        <strong>Priority Prediction</strong>
+                        <span>Instant Alerts</span>
+                    </div>
+                    <div class="au-feature">
+                        <i class="bi bi-shield-check"></i>
+                        <strong>Department Routing</strong>
+                        <span>Right Support</span>
+                    </div>
+                    <div class="au-feature">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                        <strong>Track Progress</strong>
+                        <span>Real-Time Updates</span>
+                    </div>
+                </div>
+
+                <div class="au-tagline">
+                    <strong>Air University Islamabad</strong>
+                    <span>Innovating Support with Artificial Intelligence</span>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="au-auth-card">
+                    <div class="au-tabbar">
+                        <a href="{{ url_for('auth.login') }}" class="au-tab {% if auth_tab == 'login' %}active{% endif %}">
+                            <i class="bi bi-person-fill"></i> Login
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="au-tab {% if auth_tab == 'signup' %}active{% endif %}">
+                            <i class="bi bi-pencil-square"></i> Sign Up
+                        </a>
+                    </div>
+
+                    {% if auth_tab == 'login' %}
+                    <h2>Welcome Back!</h2>
+                    <p class="au-card-lead">Login to access your dashboard</p>
+
+                    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label class="au-label" for="email">Email Address</label>
+                        <div class="au-field">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" id="email" name="email" value="{{ email or '' }}" placeholder="numbers@students.au.edu.pk" pattern="^[0-9]+@students\.au\.edu\.pk$" title="Use an Air University email in the form numbers@students.au.edu.pk." required autofocus>
+                        </div>
+                        <div class="form-text au-hint">Use the format numbers@students.au.edu.pk.</div>
+
+                        <label class="au-label" for="password">Password</label>
+                        <div class="au-field">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                            <button type="button" class="au-eye" onclick="togglePassword(this)" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+
+                        <div class="au-remember">
+                            <label>
+                                <input type="checkbox" id="remember" name="remember">
+                                Remember Me
+                            </label>
+                        </div>
+
+                        <button type="submit" class="au-submit">
+                            Login <i class="bi bi-box-arrow-in-right"></i>
+                        </button>
+                    </form>
+
+                    <div class="au-demo">
+                        <div>Quick demo fill</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="au-demo-btn" onclick="fillDemoCredentials('admin')">Fill Admin</button>
+                            <button type="button" class="au-demo-btn" onclick="fillDemoCredentials('student')">Fill Student</button>
+                        </div>
+                    </div>
+
+                    <p class="au-switch">
+                        Don't have an account?
+                        <a href="{{ url_for('auth.register') }}">Create Account →</a>
+                    </p>
+                    {% else %}
+                    <h2>Create Account</h2>
+                    <p class="au-card-lead">Register with your Air University email. An administrator must approve the account before the dashboard or complaint form opens.</p>
+
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label class="au-label" for="name">Full Name</label>
+                        <div class="au-field">
+                            <i class="bi bi-person"></i>
+                            <input type="text" id="name" name="name" value="{{ name or '' }}" required autofocus>
+                        </div>
+
+                        <label class="au-label" for="email">Air University Email</label>
+                        <div class="au-field">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" id="email" name="email" value="{{ email or '' }}" placeholder="numbers@students.au.edu.pk" pattern="^[0-9]+@students\.au\.edu\.pk$" title="Use an Air University email in the form numbers@students.au.edu.pk." required>
+                        </div>
+                        <div class="form-text au-hint">Use the format numbers@students.au.edu.pk.</div>
+
+                        <label class="au-label" for="password">Password</label>
+                        <div class="au-field">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="Minimum 6 characters" required>
+                            <button type="button" class="au-eye" onclick="togglePassword(this)" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+
+                        <label class="au-label" for="confirm_password">Confirm Password</label>
+                        <div class="au-field">
+                            <i class="bi bi-shield-check"></i>
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                        </div>
+
+                        <button type="submit" class="au-submit">
+                            Register Account <i class="bi bi-check-circle"></i>
+                        </button>
+                    </form>
+
+                    <p class="au-switch">
+                        Already registered?
+                        <a href="{{ url_for('auth.login') }}">Login →</a>
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Department Staff - Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Department staff</h2>
+    <p class="text-muted small mb-0">Create a staff login, link it to one department, or deactivate it. Accounts and complaints are not deleted.</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Add department staff</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.staff_accounts') }}" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-md-3">
+                <label class="form-label" for="staff-name">Name</label>
+                <input class="form-control" id="staff-name" name="name" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="staff-email">Air University email</label>
+                <input class="form-control" id="staff-email" name="email" type="email" placeholder="numbers@students.au.edu.pk" pattern="^[0-9]+@students\.au\.edu\.pk$" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="staff-password">Password</label>
+                <input class="form-control" id="staff-password" name="password" type="password" minlength="6" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="staff-department">Department</label>
+                <select class="form-select" id="staff-department" name="department" required>
+                    {% for department in departments %}
+                    <option value="{{ department }}">{{ department }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Add staff</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Staff accounts</div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Access</th>
+                    <th class="text-end pe-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for staff in staff_rows %}
+                <tr>
+                    <td class="ps-3 fw-semibold">{{ staff.name }}</td>
+                    <td>{{ staff.email }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.set_staff_department', user_id=staff.id) }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <select class="form-select form-select-sm" name="department">
+                                {% for department in departments %}
+                                <option value="{{ department }}" {% if staff.department == department %}selected{% endif %}>{{ department }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                        </form>
+                    </td>
+                    <td>{% if staff.account_active %}Active{% else %}Deactivated{% endif %}</td>
+                    <td class="text-end pe-3">
+                        <form method="POST" action="{{ url_for('admin.set_staff_active', user_id=staff.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            {% if staff.account_active %}
+                            <input type="hidden" name="active" value="0">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Deactivate</button>
+                            {% else %}
+                            <input type="hidden" name="active" value="1">
+                            <button class="btn btn-sm btn-outline-success" type="submit">Restore</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td class="ps-3 py-4 text-muted" colspan="5">No department staff yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Department names</div>
+    <div class="card-body">
+        <p class="text-muted small">Renaming an office updates that label on existing complaints and staff. Complaints are not removed.</p>
+        {% for office in offices %}
+        <form method="POST" action="{{ url_for('admin.rename_office', office_id=office.id) }}" class="row g-2 align-items-center mb-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-md-4 small text-muted">{{ office.category }}</div>
+            <div class="col-md-5">
+                <input class="form-control form-control-sm" name="name" value="{{ office.name }}" required>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-sm btn-outline-primary" type="submit">Rename</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-muted small mb-0">Department names appear after the app starts with the database.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

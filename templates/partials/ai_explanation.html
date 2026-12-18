@@ -1,0 +1,28 @@
+{% set explanation = complaint.explanation_data %}
+{% if complaint.ai_summary %}
+<div class="p-3 bg-light rounded small border mb-3">
+    <div class="fw-bold text-dark mb-1">Summary</div>
+    <p class="text-muted mb-0">{{ complaint.ai_summary }}</p>
+</div>
+{% endif %}
+{% if explanation %}
+<div class="p-3 bg-light rounded small border mb-3">
+    <div class="fw-bold text-dark mb-2">Why the model decided this</div>
+    {% set shown = explanation.confidence if (explanation.confidence is defined and explanation.confidence is not none) else (none if (complaint.confidence_missing or complaint.confidence is none) else complaint.confidence) %}
+    <p class="text-muted mb-2">Category <strong>{{ explanation.category or complaint.category }}</strong> at {% if shown is none %}Not available{% else %}{{ shown }}%{% endif %} confidence{% if explanation.model %} using {{ explanation.model }}{% endif %}.</p>
+    {% if shown is not none and shown < 30 and not (complaint.confidence_is_low and shown == complaint.confidence) %}
+    <p class="small text-muted mb-2">{{ confidence_review_note }}</p>
+    {% endif %}
+    {% if explanation.important_words %}
+        <div class="mb-2">
+            {% for word in explanation.important_words %}
+                <span class="keyword-tag">{{ word.token }} ({{ word.weight }})</span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-2">No model feature from this complaint had a positive weight for the predicted category.</p>
+    {% endif %}
+    <p class="text-muted mb-1">{{ explanation.priority_reason }}</p>
+    <p class="text-muted mb-0">{{ explanation.department_reason }}</p>
+</div>
+{% endif %}

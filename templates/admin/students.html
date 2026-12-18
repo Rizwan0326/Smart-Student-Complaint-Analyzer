@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Student Approvals - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Student Access</h2>
+        <p class="text-muted small mb-0">Add a student before they sign up, or approve a request that is already waiting. Accounts and complaints are not deleted.</p>
+    </div>
+    <span class="badge badge-status-pending px-3 py-2">{{ pending_count }} waiting</span>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Add an approved student</div>
+    <div class="card-body">
+        <p class="text-muted small">Enter the name and Air University email when a student joins. They can sign up with that email and will already be approved.</p>
+        <form method="POST" action="{{ url_for('admin.add_student') }}" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-md-5">
+                <label for="student-name" class="form-label">Student name</label>
+                <input id="student-name" name="name" class="form-control" required>
+            </div>
+            <div class="col-md-5">
+                <label for="student-email" class="form-label">Air University email</label>
+                <input id="student-email" name="email" type="email" class="form-control" placeholder="numbers@students.au.edu.pk" pattern="^[0-9]+@students\.au\.edu\.pk$" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Add student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if invites %}
+<div class="card mb-4">
+    <div class="card-header">Approved, not signed up yet</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Student</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invite in invites %}
+                <tr>
+                    <td class="ps-3 fw-semibold">{{ invite.name }}</td>
+                    <td>{{ invite.email }}</td>
+                    <td><span class="badge badge-status-resolved">Approved</span></td>
+                    <td class="text-end pe-3">
+                        <form method="POST" action="{{ url_for('admin.remove_student_invite', invite_id=invite.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Student</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Registered</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td class="ps-3 fw-semibold">{{ student.name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>
+                        {% if student.approval_status == 'approved' %}
+                            <span class="badge badge-status-resolved">Approved</span>
+                        {% elif student.approval_status == 'rejected' %}
+                            <span class="badge badge-status-rejected">Rejected</span>
+                        {% else %}
+                            <span class="badge badge-status-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">
+                        {{ student.created_at.strftime('%b %d, %Y') if student.created_at else '' }}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.set_student_approval', user_id=student.id) }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            {% if student.approval_status != 'approved' %}
+                                <button class="btn btn-sm btn-primary" name="action" value="approve" type="submit">Approve</button>
+                            {% endif %}
+                            {% if student.approval_status != 'rejected' %}
+                                <button class="btn btn-sm btn-outline-secondary" name="action" value="reject" type="submit">Reject</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No student accounts yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

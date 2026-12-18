@@ -1,0 +1,24 @@
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">Department responses</h6>
+    </div>
+    <div class="card-body">
+        {% if complaint.responses %}
+            {% for reply in complaint.responses|sort(attribute='created_at') %}
+            <div class="border rounded p-3 mb-2">
+                <div class="fw-semibold">{{ reply.author.name if reply.author else 'Department' }}</div>
+                <p class="mb-1" style="white-space: pre-line;">{{ reply.body }}</p>
+                <div class="small text-muted">{{ reply.created_at.strftime('%B %d, %Y at %I:%M %p') if reply.created_at else '' }}</div>
+            </div>
+            {% endfor %}
+        {% elif complaint.admin_response %}
+            <div class="border rounded p-3">
+                <div class="fw-semibold">Department</div>
+                <p class="mb-1" style="white-space: pre-line;">{{ complaint.admin_response }}</p>
+                <div class="small text-muted">{{ complaint.updated_at.strftime('%B %d, %Y at %I:%M %p') if complaint.updated_at else '' }}</div>
+            </div>
+        {% else %}
+            <p class="text-muted small mb-0">No response has been posted yet.</p>
+        {% endif %}
+    </div>
+</div>

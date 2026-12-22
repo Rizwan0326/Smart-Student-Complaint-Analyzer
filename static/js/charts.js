@@ -2,30 +2,39 @@
  * Smart Student Complaint Analyzer - Dynamic Chart.js Visualizations
  */
 
-// Color Palette
+const onDashboard = document.body.classList.contains('dashboard');
+const themeColor = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+const chartInk = () => themeColor('--text-muted');
+const chartSurface = () => themeColor('--card-bg');
 if (typeof Chart !== 'undefined') {
-    Chart.defaults.color = '#cbd5e1';
-    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.28)';
+    Chart.defaults.animation = false;
+    Chart.defaults.color = chartInk();
+    Chart.defaults.borderColor = themeColor('--line');
+    // The dashboard switch also repaints canvas labels and grid lines.
+    new MutationObserver(() => {
+        Chart.defaults.color = chartInk();
+        Chart.defaults.borderColor = themeColor('--line');
+        Object.values(Chart.instances).forEach(chart => {
+            chart.options.color = chartInk();
+            chart.options.borderColor = themeColor('--line');
+            Object.values(chart.options.scales).forEach(scale => {
+                scale.ticks.color = chartInk();
+                scale.grid.color = themeColor('--line');
+                scale.border.color = themeColor('--line');
+            });
+            chart.update('none');
+        });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-body-theme'] });
 }
 
 const CHART_COLORS = {
-    primary: '#2563EB',
-    primaryLight: '#93C5FD',
-    success: '#16A34A',
-    warning: '#F59E0B',
-    danger: '#DC2626',
-    info: '#0284C7',
-    neutral: '#94A3B8',
-    purple: '#9333EA',
-    teal: '#0D9488',
-    pink: '#DB2777',
-    orange: '#EA580C',
-    indigo: '#4F46E5',
-    palette: [
-        '#2563EB', '#0D9488', '#F59E0B', '#DC2626', '#9333EA', 
-        '#0284C7', '#16A34A', '#EA580C', '#4F46E5', '#64748B',
-        '#DB2777', '#84CC16'
-    ]
+    success: '#13b997',
+    neutral: '#6d99c8',
+    danger: '#f55e7e',
+    warning: '#f5ad36',
+    info: '#3284f6',
+    palette: ['#3683fc', '#19bddb', '#5472e8', '#20bda1', '#8a91f8', '#0a9ccc',
+              '#f5ad36', '#f55e7e', '#42c4ae', '#6d99c8', '#677be4', '#0f96b2']
 };
 
 function initCategoryChart(canvasId, categoryData) {
@@ -52,7 +61,17 @@ function initCategoryChart(canvasId, categoryData) {
             plugins: {
                 legend: { display: false }
             },
-            scales: {
+            indexAxis: onDashboard ? 'y' : 'x',
+            scales: onDashboard ? {
+                x: { beginAtZero: true, ticks: { precision: 0 } },
+                y: { grid: { display: false }, ticks: {
+                    autoSkip: false, font: { size: 11 },
+                    callback(value) {
+                        const label = this.getLabelForValue(value);
+                        return label.length > 22 ? label.split(' & ').map((part, i) => i ? '& ' + part : part) : label;
+                    }
+                } }
+            } : {
                 y: {
                     beginAtZero: true,
                     ticks: { precision: 0 }
@@ -84,14 +103,14 @@ function initSentimentChart(canvasId, sentimentData) {
                 data: counts,
                 backgroundColor: [CHART_COLORS.success, CHART_COLORS.neutral, CHART_COLORS.danger],
                 borderWidth: 2,
-                borderColor: '#0e204a'
+                borderColor: chartSurface
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'bottom', labels: { color: '#cbd5e1' } }
+                legend: { position: 'bottom', labels: { color: chartInk, usePointStyle: onDashboard, boxWidth: 10 } }
             },
             cutout: '65%'
         }
@@ -117,14 +136,14 @@ function initPriorityChart(canvasId, priorityData) {
                 data: counts,
                 backgroundColor: [CHART_COLORS.danger, CHART_COLORS.warning, '#CBD5E1'],
                 borderWidth: 2,
-                borderColor: '#0e204a'
+                borderColor: chartSurface
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'bottom', labels: { color: '#cbd5e1' } }
+                legend: { position: 'bottom', labels: { color: chartInk, usePointStyle: onDashboard, boxWidth: 10 } }
             }
         }
     });

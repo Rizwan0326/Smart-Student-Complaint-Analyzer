@@ -112,34 +112,68 @@
 <div class="card">
     <div class="card-header">Model evaluation on the held-out test split</div>
     <div class="card-body">
-        {% if metrics.results %}
-        <p class="text-muted small">{{ metrics.note }} Test size: {{ metrics.test_size }}. Dataset rows used: {{ metrics.rows }}.</p>
+        {% if metrics.held_out %}
+        <p class="text-muted small mb-3">
+            {{ metrics.model }} on {{ metrics.rows }} labelled sample complaints.
+            Held-out test size: {{ metrics.test_size }}.
+            {{ metrics.split }}.
+            These scores describe that file, not live campus complaints.
+        </p>
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Accuracy</div>
+                    <div class="fw-bold">{{ '%.4f'|format(metrics.held_out.accuracy) }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Macro precision</div>
+                    <div class="fw-bold">{{ '%.4f'|format(metrics.held_out.macro_precision) }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Macro recall</div>
+                    <div class="fw-bold">{{ '%.4f'|format(metrics.held_out.macro_recall) }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Macro F1</div>
+                    <div class="fw-bold">{{ '%.4f'|format(metrics.held_out.macro_f1) }}</div>
+                </div>
+            </div>
+        </div>
+        {% if metrics.cross_validation %}
+        <p class="small mb-3">Five-fold mean macro F1: <strong>{{ '%.4f'|format(metrics.cross_validation.mean_macro_f1) }}</strong>.</p>
+        {% endif %}
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Model</th>
-                        <th>Accuracy</th>
+                        <th>Category</th>
                         <th>Precision</th>
                         <th>Recall</th>
                         <th>F1</th>
+                        <th>Test rows</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for row in metrics.results %}
+                    {% for name, row in metrics.held_out.per_class.items() %}
                     <tr>
-                        <td>{{ row.model }}{% if row.model == metrics.selected %} (saved){% endif %}</td>
-                        <td>{{ row.accuracy }}</td>
-                        <td>{{ row.precision }}</td>
-                        <td>{{ row.recall }}</td>
-                        <td>{{ row.f1 }}</td>
+                        <td>{{ name }}</td>
+                        <td>{{ '%.4f'|format(row.precision) }}</td>
+                        <td>{{ '%.4f'|format(row.recall) }}</td>
+                        <td>{{ '%.4f'|format(row.f1) }}</td>
+                        <td>{{ row.support }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
         {% else %}
-        <p class="text-muted mb-0">Evaluation has not been saved yet. Run <code>python ml/evaluate_models.py</code> from the project folder.</p>
+        <p class="text-muted mb-0">The saved evaluation file is missing or unreadable.</p>
         {% endif %}
     </div>
 </div>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block body_class %}dashboard{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=2">
+{% endblock %}
+{% block main_class %}workspace{% endblock %}
+{% block content %}
+<div class="workspace-bar">
+    <span><i class="bi bi-grid me-2"></i>{{ current_user.role | title }} portal</span>
+    {% set theme_label = 'Theme' %}
+    {% include "partials/theme_switcher.html" %}
+</div>
+
+<header class="dashboard-banner">
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p>{% block subtitle %}{% endblock %}</p>
+    {% block actions %}{% endblock %}
+</header>
+
+{% set metrics = [
+    ('Pending', pending, 'clock-history', 'amber'),
+    ('In Progress', in_progress, 'arrow-repeat', 'blue'),
+    ('Resolved', resolved, 'check2-circle', 'green')
+] %}
+{% if total is defined %}
+    {% set metrics = [('Total' if current_user.is_admin else 'Total Complaints', total, 'inboxes', 'purple')] + metrics %}
+{% endif %}
+{% if high_priority is defined %}
+    {% set metrics = metrics + [('High Priority', high_priority, 'exclamation-triangle', 'red')] %}
+{% endif %}
+<dl class="metrics" aria-label="Complaint counts">
+    {% for label, value, icon, color in metrics %}
+    <div class="metric {{ color }}">
+        <dt><i class="bi bi-{{ icon }}"></i>{{ label }}</dt>
+        <dd>{{ value }}</dd>
+    </div>
+    {% endfor %}
+</dl>
+{% block panels %}{% endblock %}
+{% endblock %}

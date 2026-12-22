@@ -1,39 +1,21 @@
-{% extends "base.html" %}
+{% extends "dashboard_base.html" %}
 
 {% block title %}{{ department or 'Department' }} Queue - Staff{% endblock %}
 
-{% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-    <div>
-        <h2 class="fw-bold mb-1">{{ department or 'No department assigned' }}</h2>
-        <p class="text-muted small mb-0">Complaints for this office only, highest priority first.</p>
-    </div>
-</div>
+{% block heading %}{{ department or 'No department assigned' }}{% endblock %}
+{% block subtitle %}Complaints for this office only, highest priority first.{% endblock %}
 
-{% include "partials/theme_switcher.html" %}
-
-<div class="row g-3 mb-4">
-    <div class="col-sm-4">
-        <div class="card stat-card stat-pending h-100 p-3">
-            <span class="text-muted small fw-semibold text-uppercase">Pending</span>
-            <h3 class="fw-bold text-dark mt-1 mb-0">{{ pending }}</h3>
-        </div>
-    </div>
-    <div class="col-sm-4">
-        <div class="card stat-card stat-progress h-100 p-3">
-            <span class="text-muted small fw-semibold text-uppercase">In Progress</span>
-            <h3 class="fw-bold text-dark mt-1 mb-0">{{ in_progress }}</h3>
-        </div>
-    </div>
-    <div class="col-sm-4">
-        <div class="card stat-card stat-resolved h-100 p-3">
-            <span class="text-muted small fw-semibold text-uppercase">Resolved</span>
-            <h3 class="fw-bold text-dark mt-1 mb-0">{{ resolved }}</h3>
-        </div>
-    </div>
-</div>
-
+{% block panels %}
 <div class="card shadow-sm border-0">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-inbox me-2"></i>Department queue</h5>
+        {% if complaints %}
+        <label class="queue-search">
+            <i class="bi bi-search"></i>
+            <input type="search" placeholder="Search complaints" aria-label="Search department complaints">
+        </label>
+        {% endif %}
+    </div>
     <div class="card-body p-0">
         {% if complaints %}
         <div class="table-responsive">
@@ -53,23 +35,24 @@
                 <tbody>
                     {% for complaint in complaints %}
                     <tr>
-                        <td class="ps-3 fw-bold text-muted">#{{ complaint.id }}</td>
-                        <td>
+                        <td data-label="ID" class="ps-3 fw-bold text-muted">#{{ complaint.id }}</td>
+                        <td data-label="Student">
                             <div class="fw-semibold text-dark">{{ complaint.student.name }}</div>
                             <div class="small text-muted">{{ complaint.student.email }}</div>
                         </td>
-                        <td class="fw-semibold text-dark">{{ complaint.title }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ complaint.category }}</span></td>
-                        <td><span class="badge {{ complaint.priority|priority_badge }}">{{ complaint.priority }}</span></td>
-                        <td><span class="badge {{ complaint.status|status_badge }}">{{ complaint.status }}</span></td>
-                        <td class="small text-muted">{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
-                        <td class="text-end pe-3">
+                        <td data-label="Subject" class="fw-semibold text-dark">{{ complaint.title }}</td>
+                        <td data-label="Category"><span class="badge bg-light text-dark border">{{ complaint.category }}</span></td>
+                        <td data-label="Priority"><span class="badge {{ complaint.priority|priority_badge }}">{{ complaint.priority }}</span></td>
+                        <td data-label="Status"><span class="badge {{ complaint.status|status_badge }}">{{ complaint.status }}</span></td>
+                        <td data-label="Date" class="small text-muted">{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td data-label="Action" class="text-end pe-3">
                             <a class="btn btn-sm btn-primary" href="{{ url_for('staff.complaint_detail', complaint_id=complaint.id) }}">Open</a>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            <p class="text-center py-4" role="status" hidden id="no-matches">No matching complaints.</p>
         </div>
         {% else %}
         <div class="text-center py-5">
@@ -79,4 +62,22 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const search = document.querySelector('.queue-search input');
+if (search) {
+    const rows = document.querySelectorAll('.workspace tbody tr');
+    search.addEventListener('input', () => {
+        const term = search.value.trim().toLowerCase();
+        let matches = 0;
+        for (const row of rows) {
+            row.hidden = !row.textContent.toLowerCase().includes(term);
+            if (!row.hidden) matches++;
+        }
+        document.getElementById('no-matches').hidden = matches > 0;
+    });
+}
+</script>
 {% endblock %}

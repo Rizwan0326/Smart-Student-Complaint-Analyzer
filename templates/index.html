@@ -3,76 +3,71 @@
 {% block title %}Home - Smart Student Complaint Analyzer{% endblock %}
 {% block body_class %}home-page{% endblock %}
 
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=2">
+{% endblock %}
+{% block main_class %}landing{% endblock %}
 {% block content %}
-<section class="home-section home-hero" id="home">
-    <div class="row align-items-center g-4 g-lg-5">
-        <div class="col-lg-7">
-            <div class="home-hero-copy">
-                {% set theme_label = 'Theme' %}
-                {% include "partials/theme_switcher.html" %}
-                <span class="home-kicker">
-                    <i class="bi bi-stars"></i>Natural Language Processing Powered
-                </span>
-                <h1 class="home-hero-title">AI Smart Campus <span>Helpdesk</span></h1>
-                <p class="home-hero-lead">
-                    Describe the problem once. The helpdesk classifies it, scores sentiment and priority, and sends the ticket to the right campus office.
-                </p>
-                <div class="home-hero-actions">
-                    <a href="{{ url_for('student.new_complaint') }}" class="btn btn-primary btn-lg">
-                        <i class="bi bi-send-fill me-2"></i>Submit Complaint
-                    </a>
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
-                    </a>
-                </div>
-                <div class="home-hero-stats">
-                    <div class="home-stat"><i class="bi bi-check-circle-fill text-success"></i><strong>{{ total_complaints }}</strong> Complaints tracked</div>
-                    <div class="home-stat"><i class="bi bi-check-circle-fill text-success"></i><strong>{{ resolved_complaints }}</strong> Issues resolved</div>
-                    <div class="home-stat"><i class="bi bi-lightning-charge-fill text-warning"></i>Live classification</div>
-                </div>
-            </div>
+<section class="campus" id="home">
+    <div class="landing-width">
+        <span class="home-kicker">
+            <i class="bi bi-stars"></i>Natural Language Processing Powered
+        </span>
+        <h1 class="home-hero-title">AI Smart Campus <span>Helpdesk</span></h1>
+        <p class="home-hero-lead">
+            Describe the problem once. The helpdesk classifies it, scores sentiment and priority, and sends the ticket to the right campus office.
+        </p>
+        <div class="home-hero-actions">
+            <a href="{{ url_for('student.new_complaint') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-send-fill me-2"></i>Submit Complaint
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
+            </a>
         </div>
-
-        <div class="col-lg-5">
-            <div class="card home-playground border-0">
-                <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-cpu-fill fs-5"></i>
-                        <span class="fw-bold">Interactive NLP Playground</span>
-                    </div>
-                    <span class="badge bg-white text-primary small">Live Model</span>
-                </div>
-                <div class="card-body p-4">
-                    <p class="small text-muted mb-2">Test any complaint text below to observe the NLP pipeline in action:</p>
-                    <textarea id="demo-complaint-text" class="form-control mb-3" rows="3" placeholder="Type a college complaint e.g., 'The Wi-Fi in the central library is down and not working for 2 days'"></textarea>
-
-                    <div class="mb-3">
-                        <div class="small text-muted mb-1 fw-semibold">Or try sample presets:</div>
-                        <div class="d-flex flex-wrap gap-1">
-                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="The Wi-Fi in the computer science lab is not working and disconnecting constantly.">Wi-Fi Issue</button>
-                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="Urgent emergency! Sparks and smoke coming from the electrical switchboard near classroom 302.">Electrical Hazard</button>
-                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="Food served in the hostel canteen today was stale and caused stomach pain.">Canteen Hygiene</button>
-                            <button type="button" class="btn btn-sm btn-light border sample-chip" data-sample="The university exam portal crashed during hall ticket download for tomorrow's exam.">Exam Portal</button>
-                        </div>
-                    </div>
-
-                    <button id="btn-demo-analyze" class="btn btn-primary w-100 mb-3">
-                        <i class="bi bi-magic me-1"></i>Analyze Complaint with NLP
-                    </button>
-
-                    <div id="demo-loading-spinner" class="text-center py-3" style="display: none;">
-                        <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
-                        <span class="small text-muted">Running Preprocessing, TF-IDF Vectorization & Sentiment Analysis...</span>
-                    </div>
-
-                    <div id="demo-nlp-result" style="display: none;"></div>
-                </div>
-            </div>
+        <div class="home-hero-stats">
+            <div class="home-stat"><i class="bi bi-check-circle-fill text-success"></i><strong>{{ total_complaints }}</strong> Complaints tracked</div>
+            <div class="home-stat"><i class="bi bi-check-circle-fill text-success"></i><strong>{{ resolved_complaints }}</strong> Issues resolved</div>
+            <div class="home-stat"><i class="bi bi-lightning-charge-fill text-warning"></i>Live classification</div>
         </div>
     </div>
 </section>
 
-<section class="home-section" id="about">
+<section class="lab landing-width" aria-labelledby="lab-title">
+    <div>
+        <div class="lab-heading">
+            <i class="bi bi-cpu"></i>
+            <h2 id="lab-title">Interactive NLP Playground</h2>
+            <span>Live Model</span>
+        </div>
+        <p class="text-muted">Test any complaint text below to observe the NLP pipeline in action:</p>
+        <div class="sample-list">
+            <div class="small text-muted mb-1 fw-semibold">Or try sample presets:</div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="sample-chip" data-sample="The Wi-Fi in the computer science lab is not working and disconnecting constantly."><i class="bi bi-wifi"></i>Wi-Fi Issue</button>
+                <button type="button" class="sample-chip" data-sample="Urgent emergency! Sparks and smoke coming from the electrical switchboard near classroom 302."><i class="bi bi-lightning-charge"></i>Electrical Hazard</button>
+                <button type="button" class="sample-chip" data-sample="Food served in the hostel canteen today was stale and caused stomach pain."><i class="bi bi-cup-hot"></i>Canteen Hygiene</button>
+                <button type="button" class="sample-chip" data-sample="The university exam portal crashed during hall ticket download for tomorrow's exam."><i class="bi bi-laptop"></i>Exam Portal</button>
+            </div>
+        </div>
+    </div>
+    <div>
+        <textarea id="demo-complaint-text" aria-label="Complaint text" rows="3" placeholder="Type a college complaint e.g., 'The Wi-Fi in the central library is down and not working for 2 days'"></textarea>
+        <button id="btn-demo-analyze" class="btn btn-primary w-100">
+            <i class="bi bi-magic me-1"></i>Analyze Complaint with NLP
+        </button>
+    </div>
+    <div class="lab-output" aria-live="polite">
+        <div id="demo-loading-spinner" class="text-center py-3" style="display: none;">
+            <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+            <span class="small text-muted">Running Preprocessing, TF-IDF Vectorization & Sentiment Analysis...</span>
+        </div>
+
+        <div id="demo-nlp-result" style="display: none;"></div>
+    </div>
+</section>
+
+<section class="landing-width home-section" id="about">
     <div class="text-center mb-4">
         <h2 class="fw-bold">About</h2>
         <p class="text-muted mb-0">A campus helpdesk that turns a written complaint into a tracked ticket for the right office.</p>
@@ -108,7 +103,7 @@
     </div>
 </section>
 
-<section class="home-section" id="features">
+<section class="landing-width home-section" id="features">
     <div class="text-center mb-5">
         <h2 class="fw-bold">Features</h2>
         <p class="text-muted">A four-step pipeline that turns student text into a structured ticket.</p>
@@ -153,7 +148,7 @@
         </div>
     </div>
 
-    <div class="mt-5 p-4 bg-white rounded-3 border">
+    <div class="category-panel mt-5">
         <div class="row align-items-center g-4">
             <div class="col-lg-6">
                 <h3 class="fw-bold mb-3">Six campus categories</h3>
@@ -168,7 +163,7 @@
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="card p-3 bg-light border-0 text-start mb-0">
+                <div class="architecture text-start mb-0">
                     <h6 class="fw-bold text-dark"><i class="bi bi-code-slash text-primary me-2"></i>NLP Technical Architecture</h6>
                     <ul class="list-unstyled small text-muted mb-0">
                         <li class="mb-1">&bull; <strong>Text Cleaning:</strong> Lowercasing, punctuation and digit removal, tokenization</li>
@@ -183,7 +178,7 @@
     </div>
 </section>
 
-<section class="home-section" id="help">
+<section class="landing-width home-section" id="help">
     <div class="text-center mb-4">
         <h2 class="fw-bold">Help</h2>
         <p class="text-muted">How to open an account and follow a complaint.</p>
@@ -192,7 +187,7 @@
         <div class="col-md-6 col-lg-3">
             <div class="card h-100 p-4 border-0 shadow-sm">
                 <h5 class="fw-bold">1. Create an account</h5>
-                <p class="small text-muted mb-0">Sign up with an institutional email in the form <span class="text-nowrap">242715@students.au.edu.pk</span>.</p>
+                <p class="small text-muted mb-0">Sign up with an institutional email in the form <span class="email">242715@students.au.edu.pk</span>.</p>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -220,7 +215,7 @@
     </div>
 </section>
 
-<section class="home-section pb-2" id="contact">
+<section class="landing-width home-section" id="contact">
     <div class="text-center mb-4">
         <h2 class="fw-bold">Contact</h2>
         <p class="text-muted">Reach the campus office that handles your complaint through the helpdesk.</p>
@@ -230,8 +225,8 @@
             <div class="card h-100 p-4 border-0 shadow-sm">
                 <h5 class="fw-bold mb-3">AI Smart Campus Helpdesk</h5>
                 <p class="small text-muted">Air University students use this portal instead of a separate email address. Sign in, describe the problem, and the ticket is sent to the matching office.</p>
-                <p class="small mb-2"><i class="bi bi-envelope me-2 text-primary"></i>Use your <span class="text-nowrap">@students.au.edu.pk</span> account</p>
-                <p class="small mb-0"><i class="bi bi-building me-2 text-primary"></i>Campus offices listed on the right</p>
+                <p class="small mb-2"><i class="bi bi-envelope me-2 text-primary"></i>Use your <span class="email">@students.au.edu.pk</span> account</p>
+                <p class="small mb-0"><i class="bi bi-building me-2 text-primary"></i>Campus offices listed <span class="office-location">on the right</span></p>
             </div>
         </div>
         <div class="col-lg-7">

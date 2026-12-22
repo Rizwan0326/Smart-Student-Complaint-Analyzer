@@ -16,7 +16,7 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=10">
     <script>
         (function () {
             var theme = 'navy';
@@ -70,6 +70,10 @@
                 <img src="{{ url_for('static', filename='img/helpdesk-logo.png') }}?v=4" alt="AI Smart Campus Helpdesk" class="au-logo">
             </a>
             
+            {% if request.endpoint == 'routes.index' %}
+                {% set theme_label = 'Theme' %}
+                {% include "partials/theme_switcher.html" %}
+            {% endif %}
             <button class="navbar-toggler d-lg-none ms-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#auSidebar" aria-controls="auSidebar" aria-label="Open menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -163,7 +167,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}?v=5"></script>
     <script src="{{ url_for('static', filename='js/complaint.js') }}?v=6"></script>
-    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}?v=3"></script>
     {% block scripts %}{% endblock %}
     {% if current_user.is_authenticated %}
     </div>

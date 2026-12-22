@@ -17,7 +17,7 @@ sys.path.insert(0, str(BASE_DIR))
 
 from app.utils import LEGACY_EMAIL_MAP
 
-DEFAULT_DB_PATH = BASE_DIR / 'instance' / 'database.db'
+DEFAULT_DB_PATH = BASE_DIR / "instance" / "database.db"
 
 
 def migrate(db_path=None):
@@ -64,7 +64,7 @@ def migrate(db_path=None):
                     print(f"[ok]   {new_email} already present (id={target['id']}).")
                 continue
 
-            if target is not None and target['id'] != source['id']:
+            if target is not None and target["id"] != source["id"]:
                 print(
                     f"[conflict] {old_email} (id={source['id']}) and "
                     f"{new_email} (id={target['id']}) both exist. Left unchanged."
@@ -73,7 +73,7 @@ def migrate(db_path=None):
 
             cursor.execute(
                 "UPDATE users SET email = ? WHERE id = ?",
-                (new_email, source['id']),
+                (new_email, source["id"]),
             )
             updated += cursor.rowcount
             print(f"[updated] id={source['id']}: {old_email} -> {new_email}")
@@ -88,5 +88,5 @@ def migrate(db_path=None):
         conn.close()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(migrate())

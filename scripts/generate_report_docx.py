@@ -7,17 +7,22 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 
+
 def set_cell_background(cell, fill_color):
     """Set shading background color for a table cell."""
     tcPr = cell._tc.get_or_add_tcPr()
     shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_color}"/>')
     tcPr.append(shd)
 
+
 def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
     """Set padding/margins for table cell."""
     tcPr = cell._tc.get_or_add_tcPr()
-    tcMar = parse_xml(f'<w:tcMar {nsdecls("w")}><w:top w:w="{top}" w:type="dxa"/><w:bottom w:w="{bottom}" w:type="dxa"/><w:left w:w="{left}" w:type="dxa"/><w:right w:w="{right}" w:type="dxa"/></w:tcMar>')
+    tcMar = parse_xml(
+        f'<w:tcMar {nsdecls("w")}><w:top w:w="{top}" w:type="dxa"/><w:bottom w:w="{bottom}" w:type="dxa"/><w:left w:w="{left}" w:type="dxa"/><w:right w:w="{right}" w:type="dxa"/></w:tcMar>'
+    )
     tcPr.append(tcMar)
+
 
 def generate_report():
     doc = docx.Document()
@@ -30,16 +35,18 @@ def generate_report():
         section.right_margin = Inches(1)
 
     # Base styling
-    normal_style = doc.styles['Normal']
-    normal_style.font.name = 'Calibri'
+    normal_style = doc.styles["Normal"]
+    normal_style.font.name = "Calibri"
     normal_style.font.size = Pt(11)
     normal_style.font.color.rgb = RGBColor(0x22, 0x22, 0x22)
 
     # 1. Main Project Title
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run_title = p_title.add_run("Smart Student Complaint Analyzer\nAn Automated NLP and Machine Learning System for Campus Grievance Redressal")
-    run_title.font.name = 'Calibri'
+    run_title = p_title.add_run(
+        "Smart Student Complaint Analyzer\nAn Automated NLP and Machine Learning System for Campus Grievance Redressal"
+    )
+    run_title.font.name = "Calibri"
     run_title.font.size = Pt(18)
     run_title.font.bold = True
     run_title.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
@@ -56,7 +63,7 @@ def generate_report():
     team_members = [
         ("Tahmeed Zamindar", "242P003"),
         ("Moin Qureshi", "231P120"),
-        ("Chinmay Sawant", "231P108")
+        ("Chinmay Sawant", "231P108"),
     ]
     for name, roll in team_members:
         r_member = p_team.add_run(f"• {name} — Roll No: {roll}\n")
@@ -68,7 +75,7 @@ def generate_report():
     def add_section_heading(title_text):
         h = doc.add_paragraph()
         r = h.add_run(title_text)
-        r.font.name = 'Calibri'
+        r.font.name = "Calibri"
         r.font.size = Pt(14)
         r.font.bold = True
         r.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
@@ -95,13 +102,25 @@ def generate_report():
         "Educational institutions manage thousands of students daily across diverse domains such as examinations, information technology, laboratory equipment, hostels, transportation, and cafeteria operations. When students submit complaints, administration teams face critical bottlenecks:"
     )
     bullet_points_prob = [
-        ("Manual Sorting Overhead: ", "Administrative personnel must read every ticket to identify the responsible department, creating multi-day communication backlogs."),
-        ("Lack of Urgency Prioritization: ", "Critical safety hazards (e.g., electrical sparking, water leakages, examination portal timeouts) are often queued sequentially with minor suggestions."),
-        ("No Sentiment or Keyword Visibility: ", "Institutions lack automated sentiment monitoring to detect widespread student distress or recurring infrastructure failures."),
-        ("Opaque Tracking: ", "Students lack visibility into whether their complaint is under review, assigned to a technician, or resolved.")
+        (
+            "Manual Sorting Overhead: ",
+            "Administrative personnel must read every ticket to identify the responsible department, creating multi-day communication backlogs.",
+        ),
+        (
+            "Lack of Urgency Prioritization: ",
+            "Critical safety hazards (e.g., electrical sparking, water leakages, examination portal timeouts) are often queued sequentially with minor suggestions.",
+        ),
+        (
+            "No Sentiment or Keyword Visibility: ",
+            "Institutions lack automated sentiment monitoring to detect widespread student distress or recurring infrastructure failures.",
+        ),
+        (
+            "Opaque Tracking: ",
+            "Students lack visibility into whether their complaint is under review, assigned to a technician, or resolved.",
+        ),
     ]
     for b_title, b_desc in bullet_points_prob:
-        p = doc.add_paragraph(style='List Bullet')
+        p = doc.add_paragraph(style="List Bullet")
         r1 = p.add_run(b_title)
         r1.bold = True
         p.add_run(b_desc)
@@ -114,10 +133,10 @@ def generate_report():
         "To perform real-time sentiment polarity analysis (Positive, Neutral, Negative) using VADER to quantify the emotional intensity and tone of student feedback.",
         "To implement a dynamic priority scoring engine that detects emergency and hazard keywords, assigning High, Medium, or Low urgency levels.",
         "To extract key representative domain keywords and acronyms (e.g., AC, Wi-Fi, OPAC, ERP) to provide instant contextual summaries for department heads.",
-        "To build a responsive, production-ready web application featuring role-based access control (Student Portal & Admin Dashboard), Chart.js visual analytics, and Supabase cloud PostgreSQL storage."
+        "To build a responsive, production-ready web application featuring role-based access control (Student Portal & Admin Dashboard), Chart.js visual analytics, and Supabase cloud PostgreSQL storage.",
     ]
     for obj in objectives:
-        p = doc.add_paragraph(style='List Bullet')
+        p = doc.add_paragraph(style="List Bullet")
         p.add_run(obj)
         p.paragraph_format.space_after = Pt(3)
 
@@ -140,14 +159,46 @@ def generate_report():
         hdr_cells[i].width = col_widths[i]
 
     tech_data = [
-        ("Programming Language", "Python 3.11+", "Core backend, NLP pipeline, and machine learning execution"),
-        ("Web Framework", "Flask 3.0 & Flask-Login", "Application routing, session management, and RBAC authentication"),
-        ("NLP & Text Processing", "NLTK 3.8+", "Tokenization, stopword removal, WordNet lemmatization, VADER sentiment"),
-        ("Machine Learning", "Scikit-Learn & Joblib", "TF-IDF vectorizer, Multinomial Logistic Regression, model persistence"),
-        ("Database Layer", "Supabase PostgreSQL / SQLite", "Relational database schema, SQLAlchemy ORM, and cloud persistence"),
-        ("Frontend UI", "HTML5, CSS3, Bootstrap 5.3", "Responsive student and administrative portals with light institutional theme"),
-        ("Data Visualization", "Chart.js 4.4+", "Dynamic interactive analytics charts (Category, Sentiment, Priority, Trends)"),
-        ("Testing Framework", "Pytest 8.0+", "Automated unit and integration test suites for NLP and web routes")
+        (
+            "Programming Language",
+            "Python 3.11+",
+            "Core backend, NLP pipeline, and machine learning execution",
+        ),
+        (
+            "Web Framework",
+            "Flask 3.0 & Flask-Login",
+            "Application routing, session management, and RBAC authentication",
+        ),
+        (
+            "NLP & Text Processing",
+            "NLTK 3.8+",
+            "Tokenization, stopword removal, WordNet lemmatization, VADER sentiment",
+        ),
+        (
+            "Machine Learning",
+            "Scikit-Learn & Joblib",
+            "TF-IDF vectorizer, Multinomial Logistic Regression, model persistence",
+        ),
+        (
+            "Database Layer",
+            "Supabase PostgreSQL / SQLite",
+            "Relational database schema, SQLAlchemy ORM, and cloud persistence",
+        ),
+        (
+            "Frontend UI",
+            "HTML5, CSS3, Bootstrap 5.3",
+            "Responsive student and administrative portals with light institutional theme",
+        ),
+        (
+            "Data Visualization",
+            "Chart.js 4.4+",
+            "Dynamic interactive analytics charts (Category, Sentiment, Priority, Trends)",
+        ),
+        (
+            "Testing Framework",
+            "Pytest 8.0+",
+            "Automated unit and integration test suites for NLP and web routes",
+        ),
     ]
 
     for row_idx, data in enumerate(tech_data):
@@ -168,21 +219,57 @@ def generate_report():
         "A customized, balanced dataset comprising 496 authentic college grievances was curated across 12 distinct functional categories. Each complaint sample contains realistic phrasing, campus acronyms, contractions, and varying levels of emotional tone representing everyday student scenarios."
     )
     categories_list = [
-        ("Academics: ", "Syllabus completion, professor availability, grading transparency, project guides."),
-        ("Examination: ", "Hall tickets, admit card download errors, revaluation delays, exam schedule overlaps."),
-        ("IT & Wi-Fi: ", "Wi-Fi disconnections, student portal downtime, lab PC defects, email password lockouts."),
-        ("Infrastructure: ", "Water leaks, broken elevator, power cuts, hazardous potholes, fire extinguishers."),
-        ("Classroom: ", "AC cooling failures, wobbling ceiling fans, broken student benches, stained whiteboards."),
-        ("Library: ", "Textbook shortages, reading room noise, OPAC catalog errors, RFID checkout scanners."),
-        ("Canteen: ", "Food quality, hygiene violations, overcharging above MRP, lunch counter queues."),
-        ("Hostel: ", "Geyser malfunctions, water shortages, bed bug infestations, curfew timing restrictions."),
-        ("Transport: ", "Bus route delays, overcrowding, reckless driving, GPS tracking discrepancies."),
-        ("Administration: ", "ID card re-issuance delays, bonafide certificates, staff counter availability."),
-        ("Fees & Accounts: ", "Double deductions on gateway, late fee disputes, scholarship disbursement delays."),
-        ("Other: ", "Campus stray animals, gym equipment maintenance, sanitary dispensers, environmental hygiene.")
+        (
+            "Academics: ",
+            "Syllabus completion, professor availability, grading transparency, project guides.",
+        ),
+        (
+            "Examination: ",
+            "Hall tickets, admit card download errors, revaluation delays, exam schedule overlaps.",
+        ),
+        (
+            "IT & Wi-Fi: ",
+            "Wi-Fi disconnections, student portal downtime, lab PC defects, email password lockouts.",
+        ),
+        (
+            "Infrastructure: ",
+            "Water leaks, broken elevator, power cuts, hazardous potholes, fire extinguishers.",
+        ),
+        (
+            "Classroom: ",
+            "AC cooling failures, wobbling ceiling fans, broken student benches, stained whiteboards.",
+        ),
+        (
+            "Library: ",
+            "Textbook shortages, reading room noise, OPAC catalog errors, RFID checkout scanners.",
+        ),
+        (
+            "Canteen: ",
+            "Food quality, hygiene violations, overcharging above MRP, lunch counter queues.",
+        ),
+        (
+            "Hostel: ",
+            "Geyser malfunctions, water shortages, bed bug infestations, curfew timing restrictions.",
+        ),
+        (
+            "Transport: ",
+            "Bus route delays, overcrowding, reckless driving, GPS tracking discrepancies.",
+        ),
+        (
+            "Administration: ",
+            "ID card re-issuance delays, bonafide certificates, staff counter availability.",
+        ),
+        (
+            "Fees & Accounts: ",
+            "Double deductions on gateway, late fee disputes, scholarship disbursement delays.",
+        ),
+        (
+            "Other: ",
+            "Campus stray animals, gym equipment maintenance, sanitary dispensers, environmental hygiene.",
+        ),
     ]
     for c_name, c_desc in categories_list:
-        p = doc.add_paragraph(style='List Bullet')
+        p = doc.add_paragraph(style="List Bullet")
         r = p.add_run(c_name)
         r.bold = True
         p.add_run(c_desc)
@@ -195,19 +282,46 @@ def generate_report():
     )
 
     nlp_steps = [
-        ("1. Acronym & Contraction Normalization: ", "Conversational contractions (e.g., \"there's\" -> \"there is\", \"don't\" -> \"do not\") and campus acronyms (e.g., \"AC\" -> \"ac air conditioning\", \"Wi-Fi\" -> \"wifi internet\", \"lab\" -> \"laboratory\") are expanded to eliminate out-of-vocabulary mismatches."),
-        ("2. Text Cleaning & Noise Filtering: ", "Lowercases text and removes URLs, email addresses, non-alphanumeric punctuation, and excessive whitespace."),
-        ("3. Tokenization & Stop Word Removal: ", "Splits text into discrete word tokens using NLTK word_tokenize. Custom domain stop words (e.g., \"please\", \"kindly\", \"sir\") are removed while preserving crucial short tokens (e.g., 'ac', 'os', 'ai', 'ml')."),
-        ("4. Morphological Lemmatization: ", "Utilizes WordNetLemmatizer to reduce morphological inflections to root dictionary headwords (e.g., 'disconnecting' -> 'disconnect', 'leaking' -> 'leak')."),
-        ("5. TF-IDF Feature Representation: ", "Extracts unigram and bigram features with sublinear term-frequency scaling to weight informative tokens inversely against corpus frequency."),
-        ("6. Supervised Classification: ", "A calibrated Multinomial Logistic Regression classifier evaluates class probabilities via the Softmax function, yielding both the predicted category and a true percentage confidence score."),
-        ("7. Sentiment Intensity Analysis: ", "NLTK VADER computes compound polarity scores (-1.0 to +1.0) with domain-specific deficiency heuristics ensuring facility faults correctly register as negative."),
-        ("8. Smart Priority Engine: ", "Evaluates hazard lexicon terms (emergency, fire, spark, medical, food poisoning) combined with negative polarity to compute High, Medium, or Low priority."),
-        ("9. Keyphrase Extraction: ", "Extracts top-ranking descriptive tokens as badge tags for executive summary display.")
+        (
+            "1. Acronym & Contraction Normalization: ",
+            'Conversational contractions (e.g., "there\'s" -> "there is", "don\'t" -> "do not") and campus acronyms (e.g., "AC" -> "ac air conditioning", "Wi-Fi" -> "wifi internet", "lab" -> "laboratory") are expanded to eliminate out-of-vocabulary mismatches.',
+        ),
+        (
+            "2. Text Cleaning & Noise Filtering: ",
+            "Lowercases text and removes URLs, email addresses, non-alphanumeric punctuation, and excessive whitespace.",
+        ),
+        (
+            "3. Tokenization & Stop Word Removal: ",
+            "Splits text into discrete word tokens using NLTK word_tokenize. Custom domain stop words (e.g., \"please\", \"kindly\", \"sir\") are removed while preserving crucial short tokens (e.g., 'ac', 'os', 'ai', 'ml').",
+        ),
+        (
+            "4. Morphological Lemmatization: ",
+            "Utilizes WordNetLemmatizer to reduce morphological inflections to root dictionary headwords (e.g., 'disconnecting' -> 'disconnect', 'leaking' -> 'leak').",
+        ),
+        (
+            "5. TF-IDF Feature Representation: ",
+            "Extracts unigram and bigram features with sublinear term-frequency scaling to weight informative tokens inversely against corpus frequency.",
+        ),
+        (
+            "6. Supervised Classification: ",
+            "A calibrated Multinomial Logistic Regression classifier evaluates class probabilities via the Softmax function, yielding both the predicted category and a true percentage confidence score.",
+        ),
+        (
+            "7. Sentiment Intensity Analysis: ",
+            "NLTK VADER computes compound polarity scores (-1.0 to +1.0) with domain-specific deficiency heuristics ensuring facility faults correctly register as negative.",
+        ),
+        (
+            "8. Smart Priority Engine: ",
+            "Evaluates hazard lexicon terms (emergency, fire, spark, medical, food poisoning) combined with negative polarity to compute High, Medium, or Low priority.",
+        ),
+        (
+            "9. Keyphrase Extraction: ",
+            "Extracts top-ranking descriptive tokens as badge tags for executive summary display.",
+        ),
     ]
 
     for s_title, s_desc in nlp_steps:
-        p = doc.add_paragraph(style='List Bullet')
+        p = doc.add_paragraph(style="List Bullet")
         r = p.add_run(s_title)
         r.bold = True
         p.add_run(s_desc)
@@ -229,7 +343,9 @@ def generate_report():
     for i, title in enumerate(eval_hdrs):
         eval_table.rows[0].cells[i].text = title
         eval_table.rows[0].cells[i].paragraphs[0].runs[0].font.bold = True
-        eval_table.rows[0].cells[i].paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        eval_table.rows[0].cells[i].paragraphs[0].runs[0].font.color.rgb = RGBColor(
+            0xFF, 0xFF, 0xFF
+        )
         set_cell_background(eval_table.rows[0].cells[i], "1B365D")
         set_cell_margins(eval_table.rows[0].cells[i])
         eval_table.rows[0].cells[i].width = eval_widths[i]
@@ -238,12 +354,16 @@ def generate_report():
         ("Multinomial Naive Bayes", "78.72%", "79.51%", "78.72%", "78.16%"),
         ("Logistic Regression (Selected)", "82.98%", "84.21%", "82.98%", "82.73%"),
         ("Linear SVM (LinearSVC)", "84.04%", "85.38%", "84.04%", "83.93%"),
-        ("Random Forest Classifier", "75.53%", "79.60%", "75.53%", "75.61%")
+        ("Random Forest Classifier", "75.53%", "79.60%", "75.53%", "75.61%"),
     ]
 
     for row_idx, data in enumerate(eval_data):
         row_cells = eval_table.add_row().cells
-        bg_color = "EFF6FF" if "Selected" in data[0] else ("F8FAFC" if row_idx % 2 == 0 else "FFFFFF")
+        bg_color = (
+            "EFF6FF"
+            if "Selected" in data[0]
+            else ("F8FAFC" if row_idx % 2 == 0 else "FFFFFF")
+        )
         for i, val in enumerate(data):
             row_cells[i].text = val
             row_cells[i].paragraphs[0].runs[0].font.size = Pt(10)
@@ -266,10 +386,16 @@ def generate_report():
 
     # Output boxes with clear dotted/framed borders and labels for student to paste images
     screenshot_slots = [
-        ("Figure 8.1: Student Complaint Submission Page with Real-Time NLP Pre-Analysis Preview", 2.8),
+        (
+            "Figure 8.1: Student Complaint Submission Page with Real-Time NLP Pre-Analysis Preview",
+            2.8,
+        ),
         ("Figure 8.2: Student Grievance Tracking Timeline and NLP Breakdown Card", 2.8),
         ("Figure 8.3: Administrative Command Center & Complaint Management Table", 2.8),
-        ("Figure 8.4: Institutional Analytics Dashboard (Category, Sentiment, Priority & Trends)", 2.8)
+        (
+            "Figure 8.4: Institutional Analytics Dashboard (Category, Sentiment, Priority & Trends)",
+            2.8,
+        ),
     ]
 
     for caption, height_in in screenshot_slots:
@@ -314,16 +440,17 @@ def generate_report():
         "Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12, 2825-2830.",
         "Hutto, C., & Gilbert, E. (2014). VADER: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text. Proceedings of the International AAAI Conference on Web and Social Media, 8(1), 216-225.",
         "Grinberg, M. (2018). Flask Web Development: Developing Web Applications with Python. O'Reilly Media.",
-        "Manning, C. D., Raghavan, P., & Schütze, H. (2008). Introduction to Information Retrieval. Cambridge University Press."
+        "Manning, C. D., Raghavan, P., & Schütze, H. (2008). Introduction to Information Retrieval. Cambridge University Press.",
     ]
     for ref in refs:
-        p = doc.add_paragraph(style='List Bullet')
+        p = doc.add_paragraph(style="List Bullet")
         p.add_run(ref)
         p.paragraph_format.space_after = Pt(3)
 
     # Save to the existing docx file
-    doc.save('NLP_MINI_PROJECT_FINALL.docx')
+    doc.save("NLP_MINI_PROJECT_FINALL.docx")
     print("Report successfully generated into NLP_MINI_PROJECT_FINALL.docx")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     generate_report()

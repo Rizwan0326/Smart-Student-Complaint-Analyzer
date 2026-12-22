@@ -32,19 +32,27 @@ from ml.preprocessing import ensure_nltk_resources, preprocess_pipeline
 def evaluate():
     ensure_nltk_resources()
     df = pd.read_csv(Config.DATASET_PATH)
-    df['clean_text'] = df['text'].astype(str).apply(preprocess_pipeline)
-    df = df[df['clean_text'].str.strip() != '']
-    counts = df['category'].value_counts().to_dict()
+    df["clean_text"] = df["text"].astype(str).apply(preprocess_pipeline)
+    df = df[df["clean_text"].str.strip() != ""]
+    counts = df["category"].value_counts().to_dict()
 
     X_train, X_test, y_train, y_test = train_test_split(
-        df['clean_text'], df['category'], test_size=0.20, random_state=42, stratify=df['category']
+        df["clean_text"],
+        df["category"],
+        test_size=0.20,
+        random_state=42,
+        stratify=df["category"],
     )
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), max_features=4000, sublinear_tf=True)
+    vectorizer = TfidfVectorizer(
+        ngram_range=(1, 2), max_features=4000, sublinear_tf=True
+    )
     X_train_vec = vectorizer.fit_transform(X_train)
     X_test_vec = vectorizer.transform(X_test)
 
     candidates = {
-        "Logistic Regression": LogisticRegression(C=2.5, max_iter=1000, solver='lbfgs', random_state=42),
+        "Logistic Regression": LogisticRegression(
+            C=2.5, max_iter=1000, solver="lbfgs", random_state=42
+        ),
         "Multinomial Naive Bayes": MultinomialNB(alpha=0.5),
         "Linear SVM": LinearSVC(C=1.0, max_iter=2000, random_state=42),
     }
@@ -56,22 +64,26 @@ def evaluate():
         predicted = clf.predict(X_test_vec)
         accuracy = accuracy_score(y_test, predicted)
         precision, recall, f1, _ = precision_recall_fscore_support(
-            y_test, predicted, average='weighted', zero_division=0
+            y_test, predicted, average="weighted", zero_division=0
         )
-        results.append({
-            "model": name,
-            "accuracy": round(float(accuracy), 4),
-            "precision": round(float(precision), 4),
-            "recall": round(float(recall), 4),
-            "f1": round(float(f1), 4),
-        })
+        results.append(
+            {
+                "model": name,
+                "accuracy": round(float(accuracy), 4),
+                "precision": round(float(precision), 4),
+                "recall": round(float(recall), 4),
+                "f1": round(float(f1), 4),
+            }
+        )
 
-    logistic_f1 = next(row['f1'] for row in results if row['model'] == 'Logistic Regression')
-    best = max(results, key=lambda row: row['f1'])
-    selected = 'Logistic Regression'
+    logistic_f1 = next(
+        row["f1"] for row in results if row["model"] == "Logistic Regression"
+    )
+    best = max(results, key=lambda row: row["f1"])
+    selected = "Logistic Regression"
     replaced = False
-    if best['model'] != 'Logistic Regression' and best['f1'] >= logistic_f1 + 0.01:
-        selected = best['model']
+    if best["model"] != "Logistic Regression" and best["f1"] >= logistic_f1 + 0.01:
+        selected = best["model"]
         Config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
         joblib.dump(fitted[selected], Config.MODEL_PATH)
         joblib.dump(vectorizer, Config.VECTORIZER_PATH)
@@ -79,7 +91,9 @@ def evaluate():
 
     winner = fitted[selected]
     labels = list(winner.classes_)
-    matrix = confusion_matrix(y_test, winner.predict(X_test_vec), labels=labels).tolist()
+    matrix = confusion_matrix(
+        y_test, winner.predict(X_test_vec), labels=labels
+    ).tolist()
     report = {
         "rows": int(len(df)),
         "categories": counts,
@@ -96,9 +110,25 @@ def evaluate():
         ),
     }
     Config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    (Config.MODELS_DIR / 'evaluation.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
-    print(json.dumps({key: report[key] for key in ('rows', 'test_size', 'results', 'selected', 'replaced_saved_model')}, indent=2))
+    (Config.MODELS_DIR / "evaluation.json").write_text(
+        json.dumps(report, indent=2), encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                key: report[key]
+                for key in (
+                    "rows",
+                    "test_size",
+                    "results",
+                    "selected",
+                    "replaced_saved_model",
+                )
+            },
+            indent=2,
+        )
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     evaluate()

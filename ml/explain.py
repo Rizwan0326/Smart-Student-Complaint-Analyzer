@@ -10,8 +10,17 @@ logger = logging.getLogger(__name__)
 MODEL_VERSION = "tfidf-naive-bayes-6cat"
 
 
-def explain_prediction(text, category, confidence, sentiment, sentiment_score,
-                       priority, priority_reason, department, keywords) -> dict:
+def explain_prediction(
+    text,
+    category,
+    confidence,
+    sentiment,
+    sentiment_score,
+    priority,
+    priority_reason,
+    department,
+    keywords,
+) -> dict:
     """Build an explanation from coefficients of features that appear in this text."""
     important = _important_words(text, category)
     model, _vectorizer = load_ml_assets()
@@ -71,6 +80,8 @@ def _important_words(text: str, predicted_category: str) -> list:
     for index in present:
         weight = float(weights[index])
         if weight > 0:
-            scored.append({"token": str(feature_names[index]), "weight": round(weight, 3)})
+            scored.append(
+                {"token": str(feature_names[index]), "weight": round(weight, 3)}
+            )
     scored.sort(key=lambda item: item["weight"], reverse=True)
     return scored[:8]

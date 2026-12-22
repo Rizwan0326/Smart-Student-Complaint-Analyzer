@@ -104,13 +104,13 @@ def load_ml_assets():
             _MODEL = joblib.load(Config.MODEL_PATH)
         except Exception:
             _MODEL = None
-            
+
     if _VECTORIZER is None and Config.VECTORIZER_PATH.exists():
         try:
             _VECTORIZER = joblib.load(Config.VECTORIZER_PATH)
         except Exception:
             _VECTORIZER = None
-            
+
     return _MODEL, _VECTORIZER
 
 
@@ -120,15 +120,20 @@ def _clauses(text: str) -> list:
 
 
 def _is_negated(clause: str, start: int) -> bool:
-    window = clause[max(0, start - 40):start]
+    window = clause[max(0, start - 40) : start]
     return _NEGATION_RE.search(window) is not None
 
 
 def _is_historical(clause: str) -> bool:
     """A past incident that the text does not describe as still happening."""
-    if re.search(r"\b(still|currently|right\s+now|ongoing)\b", clause, flags=re.IGNORECASE):
+    if re.search(
+        r"\b(still|currently|right\s+now|ongoing)\b", clause, flags=re.IGNORECASE
+    ):
         return False
-    return bool(re.search(r"\bwas\b", clause, flags=re.IGNORECASE) and _HISTORICAL_RE.search(clause))
+    return bool(
+        re.search(r"\bwas\b", clause, flags=re.IGNORECASE)
+        and _HISTORICAL_RE.search(clause)
+    )
 
 
 def _matching_phrases(clause: str, patterns: list) -> list:
@@ -174,7 +179,10 @@ def assess_priority(text: str, sentiment_score: float, category: str) -> tuple:
 
     if safety or outages:
         shown = _phrase_list(safety + outages)
-        return "High", f"High because of a present safety risk, essential outage, or exam disruption: {shown}."
+        return (
+            "High",
+            f"High because of a present safety risk, essential outage, or exam disruption: {shown}.",
+        )
 
     if faults:
         shown = _phrase_list(faults)
@@ -185,7 +193,10 @@ def assess_priority(text: str, sentiment_score: float, category: str) -> tuple:
 
     if resolutions:
         shown = _phrase_list(resolutions)
-        return "Low", f"Low because the complaint describes a resolved problem: {shown}."
+        return (
+            "Low",
+            f"Low because the complaint describes a resolved problem: {shown}.",
+        )
 
     return (
         "Low",
@@ -233,8 +244,10 @@ def routed_department(category: str, text: str) -> str:
     """Prefer the administrator's current office name for this category."""
     try:
         from flask import has_app_context
+
         if has_app_context():
             from app.offices import department_for_category
+
             return department_for_category(category)
     except Exception:
         pass
@@ -267,7 +280,9 @@ def _predict_priority_model(text: str):
     if not processed:
         return None
     try:
-        return str(_PRIORITY_MODEL.predict(_PRIORITY_VECTORIZER.transform([processed]))[0])
+        return str(
+            _PRIORITY_MODEL.predict(_PRIORITY_VECTORIZER.transform([processed]))[0]
+        )
     except Exception:
         return None
 
@@ -279,7 +294,9 @@ def chosen_priority(text: str, sentiment_score: float, category: str) -> tuple:
     if not choice_path.exists():
         return rule, reason
     try:
-        choice = json.loads(choice_path.read_text(encoding="utf-8")).get("selected", "A_rules")
+        choice = json.loads(choice_path.read_text(encoding="utf-8")).get(
+            "selected", "A_rules"
+        )
     except Exception:
         return rule, reason
     if choice == "A_rules":
@@ -292,8 +309,14 @@ def chosen_priority(text: str, sentiment_score: float, category: str) -> tuple:
             return rule, reason
         if guessed == rule:
             return rule, reason
-        return guessed, f"{guessed} because the priority model raised the urgency above the rule result."
-    return guessed, f"{guessed} because the priority Naive Bayes model selected it on the labelled complaints."
+        return (
+            guessed,
+            f"{guessed} because the priority model raised the urgency above the rule result.",
+        )
+    return (
+        guessed,
+        f"{guessed} because the priority Naive Bayes model selected it on the labelled complaints.",
+    )
 
 
 def predict_category(text: str) -> tuple:
@@ -365,8 +388,8 @@ def analyze_complaint(text: str) -> dict:
 
     category, confidence = predict_category(text)
     sentiment_result = analyze_sentiment(text)
-    sentiment_label = sentiment_result['sentiment']
-    sentiment_score = sentiment_result['score']
+    sentiment_label = sentiment_result["sentiment"]
+    sentiment_score = sentiment_result["score"]
     priority, priority_reason = chosen_priority(text, sentiment_score, category)
     department = routed_department(category, text)
     keywords = extract_keywords(text, top_n=5)
@@ -375,9 +398,17 @@ def analyze_complaint(text: str) -> dict:
     summary = ""
     try:
         from ml.explain import explain_prediction
+
         explanation = explain_prediction(
-            text, category, confidence, sentiment_label, sentiment_score,
-            priority, priority_reason, department, keywords,
+            text,
+            category,
+            confidence,
+            sentiment_label,
+            sentiment_score,
+            priority,
+            priority_reason,
+            department,
+            keywords,
         )
     except Exception as exc:
         print(f"Explanation skipped: {exc}")
@@ -394,6 +425,7 @@ def analyze_complaint(text: str) -> dict:
         }
     try:
         from ml.summarize import summarize_complaint
+
         summary = summarize_complaint(text)
     except Exception as exc:
         print(f"Summary skipped: {exc}")

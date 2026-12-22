@@ -11,14 +11,18 @@ from app.models import db, User, Complaint, ComplaintDuplicate
 
 @pytest.fixture
 def app():
-    app = create_app('testing')
+    app = create_app("testing")
     with app.app_context():
         db.create_all()
-        admin = User(name="Campus Administrator", email="100004@students.au.edu.pk", role="admin")
+        admin = User(
+            name="Campus Administrator", email="100004@students.au.edu.pk", role="admin"
+        )
         admin.set_password("Admin@123")
         owner = User(name="Ali Raza", email="242741@students.au.edu.pk", role="student")
         owner.set_password("Student@123")
-        other = User(name="Ayesha Khan", email="242742@students.au.edu.pk", role="student")
+        other = User(
+            name="Ayesha Khan", email="242742@students.au.edu.pk", role="student"
+        )
         other.set_password("Student@123")
         db.session.add_all([admin, owner, other])
         db.session.commit()
@@ -32,7 +36,9 @@ def client(app):
     return app.test_client()
 
 
-def _complaint(student_id, title, description, category="Library", department="Library Department"):
+def _complaint(
+    student_id, title, description, category="Library", department="Library Department"
+):
     return Complaint(
         student_id=student_id,
         title=title,
@@ -48,13 +54,17 @@ def _complaint(student_id, title, description, category="Library", department="L
 
 
 def _login(client, email, password):
-    client.post('/login', data={'email': email, 'password': password}, follow_redirects=True)
+    client.post(
+        "/login", data={"email": email, "password": password}, follow_redirects=True
+    )
 
 
 def test_insights_total_counts_every_stored_row_and_table_keeps_15(client, app):
     with app.app_context():
         student = User.query.filter_by(email="242741@students.au.edu.pk").first()
-        hub = _complaint(student.id, "Hub complaint", "A complaint used only as the newer side.")
+        hub = _complaint(
+            student.id, "Hub complaint", "A complaint used only as the newer side."
+        )
         db.session.add(hub)
         db.session.flush()
         related = []
@@ -68,15 +78,17 @@ def test_insights_total_counts_every_stored_row_and_table_keeps_15(client, app):
             related.append(row)
         db.session.flush()
         for index, row in enumerate(related):
-            db.session.add(ComplaintDuplicate(
-                complaint_id=hub.id,
-                related_complaint_id=row.id,
-                similarity=100 - index,
-            ))
+            db.session.add(
+                ComplaintDuplicate(
+                    complaint_id=hub.id,
+                    related_complaint_id=row.id,
+                    similarity=100 - index,
+                )
+            )
         db.session.commit()
 
     _login(client, "100004@students.au.edu.pk", "Admin@123")
-    html = client.get('/admin/insights').get_data(as_text=True)
+    html = client.get("/admin/insights").get_data(as_text=True)
     match = re.search(r"Duplicate suggestions</span>\s*<h3[^>]*>(\d+)</h3>", html)
     assert match is not None
     assert match.group(1) == "16"
@@ -105,11 +117,13 @@ def test_outgoing_and_incoming_suggestions_are_both_visible(client, app):
         )
         db.session.add_all([older, newer])
         db.session.flush()
-        db.session.add(ComplaintDuplicate(
-            complaint_id=newer.id,
-            related_complaint_id=older.id,
-            similarity=70.6,
-        ))
+        db.session.add(
+            ComplaintDuplicate(
+                complaint_id=newer.id,
+                related_complaint_id=older.id,
+                similarity=70.6,
+            )
+        )
         db.session.commit()
         older_id, newer_id = older.id, newer.id
         outgoing = related_suggestions(newer_id)
@@ -140,21 +154,25 @@ def test_the_same_pair_is_shown_once(app):
     with app.app_context():
         student = User.query.filter_by(email="242741@students.au.edu.pk").first()
         first = _complaint(student.id, "First fan report", "The library fan is slow.")
-        second = _complaint(student.id, "Second fan report", "The library fan is still slow.")
+        second = _complaint(
+            student.id, "Second fan report", "The library fan is still slow."
+        )
         db.session.add_all([first, second])
         db.session.flush()
-        db.session.add_all([
-            ComplaintDuplicate(
-                complaint_id=second.id,
-                related_complaint_id=first.id,
-                similarity=60.0,
-            ),
-            ComplaintDuplicate(
-                complaint_id=first.id,
-                related_complaint_id=second.id,
-                similarity=93.7,
-            ),
-        ])
+        db.session.add_all(
+            [
+                ComplaintDuplicate(
+                    complaint_id=second.id,
+                    related_complaint_id=first.id,
+                    similarity=60.0,
+                ),
+                ComplaintDuplicate(
+                    complaint_id=first.id,
+                    related_complaint_id=second.id,
+                    similarity=93.7,
+                ),
+            ]
+        )
         db.session.commit()
         shown = related_suggestions(first.id)
 
@@ -184,11 +202,13 @@ def test_student_page_hides_the_other_complaint_text(client, app):
         )
         db.session.add_all([mine, theirs])
         db.session.flush()
-        db.session.add(ComplaintDuplicate(
-            complaint_id=mine.id,
-            related_complaint_id=theirs.id,
-            similarity=76.6,
-        ))
+        db.session.add(
+            ComplaintDuplicate(
+                complaint_id=mine.id,
+                related_complaint_id=theirs.id,
+                similarity=76.6,
+            )
+        )
         db.session.commit()
         mine_id = mine.id
 
@@ -198,7 +218,7 @@ def test_student_page_hides_the_other_complaint_text(client, app):
     assert "Other student private library title" not in student_page
     assert "Secret description written by the other student." not in student_page
 
-    client.get('/logout', follow_redirects=True)
+    client.get("/logout", follow_redirects=True)
     _login(client, "100004@students.au.edu.pk", "Admin@123")
     admin_page = client.get(f"/admin/complaints/{mine_id}").get_data(as_text=True)
     assert "Other student private library title" in admin_page

@@ -1,7 +1,14 @@
 """Unit tests for NLP preprocessing, sentiment analysis, priority heuristics, and classification."""
 
 import pytest
-from ml.preprocessing import clean_text, tokenize_text, remove_stopwords, lemmatize_tokens, preprocess_pipeline, extract_keywords
+from ml.preprocessing import (
+    clean_text,
+    tokenize_text,
+    remove_stopwords,
+    lemmatize_tokens,
+    preprocess_pipeline,
+    extract_keywords,
+)
 from ml.sentiment import analyze_sentiment, get_vader_analyzer
 from ml.prediction import calculate_priority, analyze_complaint
 
@@ -33,20 +40,22 @@ def _assert_components(result):
 
 def test_sentiment_analysis():
     # Negative test
-    neg_res = analyze_sentiment("The food served in the mess was terrible and unhygienic.")
-    assert neg_res['sentiment'] == 'Negative'
-    assert neg_res['score'] < 0
+    neg_res = analyze_sentiment(
+        "The food served in the mess was terrible and unhygienic."
+    )
+    assert neg_res["sentiment"] == "Negative"
+    assert neg_res["score"] < 0
     _assert_components(neg_res)
 
     # Positive test
     pos_res = analyze_sentiment("The new library facilities are excellent and helpful.")
-    assert pos_res['sentiment'] == 'Positive'
-    assert pos_res['score'] > 0
+    assert pos_res["sentiment"] == "Positive"
+    assert pos_res["score"] > 0
     _assert_components(pos_res)
 
     # Neutral test
     neu_res = analyze_sentiment("Library is on the second floor.")
-    assert neu_res['sentiment'] == 'Neutral'
+    assert neu_res["sentiment"] == "Neutral"
     _assert_components(neu_res)
 
 
@@ -142,32 +151,68 @@ def test_vader_unavailable_uses_the_same_phrases(monkeypatch):
 
 def test_priority_calculation():
     # Emergency keyword -> High
-    high_prio = calculate_priority("Emergency fire hazard in chemistry lab!", -0.7, "Infrastructure")
+    high_prio = calculate_priority(
+        "Emergency fire hazard in chemistry lab!", -0.7, "Infrastructure"
+    )
     assert high_prio == "High"
 
     # Urgent electricity spark -> High
-    spark_prio = calculate_priority("Electrical wires are sparking near room 102", -0.5, "Classroom")
+    spark_prio = calculate_priority(
+        "Electrical wires are sparking near room 102", -0.5, "Classroom"
+    )
     assert spark_prio == "High"
 
     # Mild/Neutral issue -> Low
-    low_prio = calculate_priority("General suggestion to add a suggestion box in corridor", 0.1, "Other")
+    low_prio = calculate_priority(
+        "General suggestion to add a suggestion box in corridor", 0.1, "Other"
+    )
     assert low_prio == "Low"
 
 
 def test_priority_uses_context_not_category_or_sentiment_alone():
     cases = [
-        ("The exam timetable is only an example for new students.", -0.8, "Examination", "Low"),
+        (
+            "The exam timetable is only an example for new students.",
+            -0.8,
+            "Examination",
+            "Low",
+        ),
         ("When is the next exam scheduled?", -0.8, "Examination", "Low"),
-        ("There is no fire. This is only a question about library hours.", -0.8, "Library", "Low"),
-        ("The Wi-Fi was not working yesterday, but it is working properly now.", -0.8, "IT & Wi-Fi", "Low"),
+        (
+            "There is no fire. This is only a question about library hours.",
+            -0.8,
+            "Library",
+            "Low",
+        ),
+        (
+            "The Wi-Fi was not working yesterday, but it is working properly now.",
+            -0.8,
+            "IT & Wi-Fi",
+            "Low",
+        ),
         ("The hostel water supply was restored this morning.", -0.8, "Hostel", "Low"),
         ("A live wire is exposed in classroom 12.", 0.2, "Classroom", "High"),
         ("There is a gas leak near the canteen kitchen.", 0.2, "Canteen", "High"),
         ("No drinking water in the hostel since last night.", 0.2, "Hostel", "High"),
-        ("The final examination portal is down and students cannot download hall tickets before the deadline.", 0.0, "Examination", "High"),
-        ("The hostel notice board font is too small and disappointing.", -0.9, "Hostel", "Low"),
+        (
+            "The final examination portal is down and students cannot download hall tickets before the deadline.",
+            0.0,
+            "Examination",
+            "High",
+        ),
+        (
+            "The hostel notice board font is too small and disappointing.",
+            -0.9,
+            "Hostel",
+            "Low",
+        ),
         ("The library fan is a bit slow.", 0.4, "Library", "Medium"),
-        ("Please add one more suggestion box near the library entrance.", -0.9, "Library", "Low"),
+        (
+            "Please add one more suggestion box near the library entrance.",
+            -0.9,
+            "Library",
+            "Low",
+        ),
         ("I do not like the canteen menu this week.", -0.9, "Canteen", "Low"),
     ]
     for text, score, category, expected in cases:
@@ -187,7 +232,7 @@ def test_extract_keywords():
 def test_full_nlp_analysis():
     text = "Campus Wi-Fi in the hostel is extremely slow and disconnects frequently."
     result = analyze_complaint(text)
-    
+
     assert "category" in result
     assert "confidence" in result
     assert "sentiment" in result
@@ -195,5 +240,5 @@ def test_full_nlp_analysis():
     assert "priority" in result
     assert "department" in result
     assert "keywords" in result
-    assert isinstance(result['keywords'], list)
-    assert result['confidence'] > 0
+    assert isinstance(result["keywords"], list)
+    assert result["confidence"] > 0

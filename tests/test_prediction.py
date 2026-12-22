@@ -32,7 +32,9 @@ class _LabelOnlyModel:
 
 def _use_model(monkeypatch, model, vectorizer=_Vectorizer()):
     monkeypatch.setattr("ml.prediction.load_ml_assets", lambda: (model, vectorizer))
-    monkeypatch.setattr("ml.prediction.preprocess_pipeline", lambda text: "library wifi")
+    monkeypatch.setattr(
+        "ml.prediction.preprocess_pipeline", lambda text: "library wifi"
+    )
 
 
 def test_probability_below_40_is_not_raised(monkeypatch):
@@ -59,11 +61,16 @@ def test_normal_probability_is_the_maximum_class_probability(monkeypatch):
 
 
 def test_missing_model_or_vectorizer_has_no_invented_confidence(monkeypatch):
-    monkeypatch.setattr("ml.prediction.preprocess_pipeline", lambda text: "library wifi")
+    monkeypatch.setattr(
+        "ml.prediction.preprocess_pipeline", lambda text: "library wifi"
+    )
     monkeypatch.setattr("ml.prediction.load_ml_assets", lambda: (None, _Vectorizer()))
     assert predict_category("Library wifi") == ("Other", None)
 
-    monkeypatch.setattr("ml.prediction.load_ml_assets", lambda: (_ProbabilityModel([0.5, 0.5, 0.0]), None))
+    monkeypatch.setattr(
+        "ml.prediction.load_ml_assets",
+        lambda: (_ProbabilityModel([0.5, 0.5, 0.0]), None),
+    )
     assert predict_category("Library wifi") == ("Other", None)
 
 
@@ -78,7 +85,9 @@ def test_saved_model_confidence_matches_its_own_probability():
     model, vectorizer = load_ml_assets()
     text = "The library wifi is not working."
     category, confidence = predict_category(text)
-    probabilities = model.predict_proba(vectorizer.transform([preprocess_pipeline(text)]))[0]
+    probabilities = model.predict_proba(
+        vectorizer.transform([preprocess_pipeline(text)])
+    )[0]
     assert category == model.classes_[int(np.argmax(probabilities))]
     assert confidence == round(float(np.max(probabilities)) * 100, 1)
     assert isinstance(confidence, float)

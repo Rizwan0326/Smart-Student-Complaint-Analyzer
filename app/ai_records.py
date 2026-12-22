@@ -46,7 +46,9 @@ def related_suggestions(complaint_id: int) -> list:
     This reads stored rows and does not recalculate similarity.
     """
     outgoing = ComplaintDuplicate.query.filter_by(complaint_id=complaint_id).all()
-    incoming = ComplaintDuplicate.query.filter_by(related_complaint_id=complaint_id).all()
+    incoming = ComplaintDuplicate.query.filter_by(
+        related_complaint_id=complaint_id
+    ).all()
     chosen = {}
     for row in outgoing + incoming:
         if row.complaint_id == complaint_id:
@@ -96,11 +98,13 @@ def record_duplicate_suggestions(complaint: Complaint, source_text: str) -> list
                 exists.similarity = match["similarity"]
                 saved.append(match)
                 continue
-            db.session.add(ComplaintDuplicate(
-                complaint_id=complaint.id,
-                related_complaint_id=match["id"],
-                similarity=match["similarity"],
-            ))
+            db.session.add(
+                ComplaintDuplicate(
+                    complaint_id=complaint.id,
+                    related_complaint_id=match["id"],
+                    similarity=match["similarity"],
+                )
+            )
             saved.append(match)
         db.session.commit()
         return saved

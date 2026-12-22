@@ -2,7 +2,6 @@
 
 from ml.prediction import CATEGORY_DEPARTMENT_MAP, assign_department
 
-
 EXPECTED_DEPARTMENTS = {
     "Technical Support": "IT Department",
     "Fee & Payment": "Finance / Accounts Office",
@@ -16,7 +15,9 @@ EXPECTED_DEPARTMENTS = {
 def test_six_categories_map_to_the_proposal_offices():
     assert set(CATEGORY_DEPARTMENT_MAP) == set(EXPECTED_DEPARTMENTS)
     for category, department in EXPECTED_DEPARTMENTS.items():
-        assert assign_department(category, "Please review this complaint.") == department
+        assert (
+            assign_department(category, "Please review this complaint.") == department
+        )
 
 
 def test_unknown_category_goes_to_the_registration_office():

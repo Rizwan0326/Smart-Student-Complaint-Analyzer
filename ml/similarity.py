@@ -121,6 +121,7 @@ def embedding_backend() -> str:
     if os.environ.get("USE_SENTENCE_TRANSFORMERS") == "1":
         try:
             import sentence_transformers  # noqa: F401
+
             return "sentence-transformers"
         except Exception:
             return "tfidf"
@@ -158,13 +159,15 @@ def find_similar(text: str, candidates: list, threshold: float = None) -> list:
     for item, score in zip(candidates, scores):
         percent = round(float(score) * 100, 1)
         if percent >= threshold:
-            matches.append({
-                "id": item["id"],
-                "title": item.get("title") or "",
-                "status": item.get("status") or "",
-                "category": item.get("category") or "",
-                "similarity": percent,
-            })
+            matches.append(
+                {
+                    "id": item["id"],
+                    "title": item.get("title") or "",
+                    "status": item.get("status") or "",
+                    "category": item.get("category") or "",
+                    "similarity": percent,
+                }
+            )
     matches.sort(key=lambda row: row["similarity"], reverse=True)
     return matches
 
@@ -206,6 +209,8 @@ def rank_complaints(query: str, complaints: list) -> list:
     scores = cosine_similarity(_as_rows(matrix, 0, 1), _as_rows(matrix, 1)).ravel()
     ranked = []
     for complaint, score in zip(pool, scores):
-        ranked.append({"complaint": complaint, "similarity": round(float(score) * 100, 1)})
+        ranked.append(
+            {"complaint": complaint, "similarity": round(float(score) * 100, 1)}
+        )
     ranked.sort(key=lambda row: row["similarity"], reverse=True)
     return ranked

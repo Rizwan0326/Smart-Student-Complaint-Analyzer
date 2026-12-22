@@ -13,11 +13,13 @@ from ml.preprocessing import preprocess_pipeline
 
 @pytest.fixture
 def app():
-    application = create_app('testing')
+    application = create_app("testing")
     with application.app_context():
         db.create_all()
         ensure_departments()
-        admin = User(name="Campus Administrator", email="100010@students.au.edu.pk", role="admin")
+        admin = User(
+            name="Campus Administrator", email="100010@students.au.edu.pk", role="admin"
+        )
         admin.set_password("Admin@123")
         student = User(
             name="Ali Raza",
@@ -57,7 +59,9 @@ def client(app):
 
 
 def _login(client, email, password):
-    return client.post('/login', data={'email': email, 'password': password}, follow_redirects=True)
+    return client.post(
+        "/login", data={"email": email, "password": password}, follow_redirects=True
+    )
 
 
 def _complaint(student_id, department, **kwargs):
@@ -82,7 +86,9 @@ def _complaint(student_id, department, **kwargs):
 
 
 def test_negations_stay_in_the_cleaned_text():
-    tokens = preprocess_pipeline("The wifi is not working and there is no internet.").split()
+    tokens = preprocess_pipeline(
+        "The wifi is not working and there is no internet."
+    ).split()
     assert "not" in tokens
     assert "no" in tokens
 
@@ -106,14 +112,14 @@ def test_staff_reply_is_visible_to_the_student_only(app, client):
         complaint_id = row.id
     _login(client, "100011@students.au.edu.pk", "Staff@123")
     saved = client.post(
-        f'/staff/complaints/{complaint_id}/update',
-        data={'status': 'In Progress', 'response': 'The access point was restarted.'},
+        f"/staff/complaints/{complaint_id}/update",
+        data={"status": "In Progress", "response": "The access point was restarted."},
         follow_redirects=True,
     )
     assert b"The access point was restarted." in saved.data
-    client.get('/logout', follow_redirects=True)
+    client.get("/logout", follow_redirects=True)
     student_page = _login(client, "242750@students.au.edu.pk", "Student@123")
-    detail = client.get(f'/student/complaints/{complaint_id}')
+    detail = client.get(f"/student/complaints/{complaint_id}")
     assert b"The access point was restarted." in detail.data
     assert b"In Progress" in student_page.data or b"In Progress" in detail.data
 
@@ -124,7 +130,7 @@ def test_other_department_staff_cannot_open_the_complaint(app, client):
         row = _complaint(student.id, "IT Support")
         complaint_id = row.id
     _login(client, "100012@students.au.edu.pk", "Staff@123")
-    blocked = client.get(f'/staff/complaints/{complaint_id}', follow_redirects=True)
+    blocked = client.get(f"/staff/complaints/{complaint_id}", follow_redirects=True)
     assert b"not assigned to your department" in blocked.data
 
 
@@ -135,7 +141,7 @@ def test_low_confidence_is_flagged_without_changing_department(app, client):
         complaint_id = row.id
         department_before = row.department
     _login(client, "100010@students.au.edu.pk", "Admin@123")
-    page = client.get('/admin/complaints')
+    page = client.get("/admin/complaints")
     assert b"Needs Admin Review" in page.data
     with app.app_context():
         stored = db.session.get(Complaint, complaint_id)
@@ -150,18 +156,20 @@ def test_category_correction_is_stored(app, client):
         complaint_id = row.id
     _login(client, "100010@students.au.edu.pk", "Admin@123")
     client.post(
-        f'/admin/complaints/{complaint_id}/update',
+        f"/admin/complaints/{complaint_id}/update",
         data={
-            'status': 'Pending',
-            'category': 'Technical Support',
-            'department': 'General Administration',
-            'admin_response': '',
+            "status": "Pending",
+            "category": "Technical Support",
+            "department": "General Administration",
+            "admin_response": "",
         },
         follow_redirects=True,
     )
     with app.app_context():
         stored = db.session.get(Complaint, complaint_id)
-        correction = ComplaintCorrection.query.filter_by(complaint_id=complaint_id).one()
+        correction = ComplaintCorrection.query.filter_by(
+            complaint_id=complaint_id
+        ).one()
         assert stored.category == "Technical Support"
         assert stored.department == "IT Department"
         assert correction.original_category == "Other"
@@ -179,11 +187,11 @@ def test_date_filter_and_overdue_list(app, client):
         assert is_overdue(old) is True
         assert is_overdue(recent) is False
     _login(client, "100010@students.au.edu.pk", "Admin@123")
-    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-    filtered = client.get(f'/admin/complaints?date_from={today}&date_to={today}')
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    filtered = client.get(f"/admin/complaints?date_from={today}&date_to={today}")
     assert b"Fresh portal fault" in filtered.data
     assert b"Old open portal fault" not in filtered.data
-    dashboard = client.get('/admin/dashboard')
+    dashboard = client.get("/admin/dashboard")
     assert b"Old open portal fault" in dashboard.data
     assert b"Overdue open complaints" in dashboard.data
 

@@ -15,10 +15,12 @@ from ml.prediction import analyze_complaint
 
 @pytest.fixture
 def app():
-    app = create_app('testing')
+    app = create_app("testing")
     with app.app_context():
         db.create_all()
-        admin = User(name="Campus Administrator", email="100003@students.au.edu.pk", role="admin")
+        admin = User(
+            name="Campus Administrator", email="100003@students.au.edu.pk", role="admin"
+        )
         admin.set_password("Admin@123")
         student = User(
             name="Ali Raza",
@@ -74,14 +76,16 @@ def _complaint(student_id, confidence, missing, category, department, title):
         confidence_missing=missing,
         status="Pending",
     )
-    complaint.ai_explanation = json.dumps({
-        "category": category,
-        "confidence": confidence,
-        "important_words": [],
-        "model": "Logistic Regression",
-        "priority_reason": "Shown for review.",
-        "department_reason": department,
-    })
+    complaint.ai_explanation = json.dumps(
+        {
+            "category": category,
+            "confidence": confidence,
+            "important_words": [],
+            "model": "Logistic Regression",
+            "priority_reason": "Shown for review.",
+            "department_reason": department,
+        }
+    )
     return complaint
 
 
@@ -89,7 +93,12 @@ def test_normal_confidence_is_shown_and_not_flagged(app):
     with app.app_context():
         student = User.query.filter_by(email="242740@students.au.edu.pk").first()
         complaint = _complaint(
-            student.id, 74.6, None, "Library", "Library Department", "Normal library score"
+            student.id,
+            74.6,
+            None,
+            "Library",
+            "Library Department",
+            "Normal library score",
         )
         saved_status = complaint.status
         saved_department = complaint.department
@@ -110,7 +119,12 @@ def test_low_confidence_warns_without_changing_routing(app):
     with app.app_context():
         student = User.query.filter_by(email="242740@students.au.edu.pk").first()
         complaint = _complaint(
-            student.id, 24.6, False, "Classroom", "Administration", "Low classroom score"
+            student.id,
+            24.6,
+            False,
+            "Classroom",
+            "Administration",
+            "Low classroom score",
         )
         apply_analysis(complaint, _analysis(24.6, "Classroom", "Administration"))
         db.session.add(complaint)
@@ -187,14 +201,16 @@ def test_explanation_keeps_a_genuine_zero(app):
             confidence_missing=False,
             status="Pending",
         )
-        complaint.ai_explanation = json.dumps({
-            "category": "Classroom",
-            "confidence": 0.0,
-            "important_words": [],
-            "model": "Logistic Regression",
-            "priority_reason": "Shown for review.",
-            "department_reason": "Administration",
-        })
+        complaint.ai_explanation = json.dumps(
+            {
+                "category": "Classroom",
+                "confidence": 0.0,
+                "important_words": [],
+                "model": "Logistic Regression",
+                "priority_reason": "Shown for review.",
+                "department_reason": "Administration",
+            }
+        )
         with app.test_request_context():
             html = render_template("partials/ai_explanation.html", complaint=complaint)
         assert "at 0.0% confidence" in html
@@ -216,14 +232,16 @@ def test_explanation_says_not_available_when_the_score_is_missing(app):
             confidence_missing=True,
             status="Pending",
         )
-        complaint.ai_explanation = json.dumps({
-            "category": "Library",
-            "confidence": None,
-            "important_words": [],
-            "model": "Logistic Regression",
-            "priority_reason": "Shown for review.",
-            "department_reason": "Library Department",
-        })
+        complaint.ai_explanation = json.dumps(
+            {
+                "category": "Library",
+                "confidence": None,
+                "important_words": [],
+                "model": "Logistic Regression",
+                "priority_reason": "Shown for review.",
+                "department_reason": "Library Department",
+            }
+        )
         with app.test_request_context():
             html = render_template("partials/ai_explanation.html", complaint=complaint)
         assert "at Not available confidence" in html
@@ -233,18 +251,24 @@ def test_explanation_says_not_available_when_the_score_is_missing(app):
 
 
 def test_low_and_missing_predictions_still_assign_the_existing_department(monkeypatch):
-    monkeypatch.setattr("ml.prediction.predict_category", lambda text: ("Attendance", 24.6))
+    monkeypatch.setattr(
+        "ml.prediction.predict_category", lambda text: ("Attendance", 24.6)
+    )
     low = analyze_complaint("I request a classroom section change.")
     assert low["confidence"] == 24.6
     assert low["category"] == "Attendance"
     assert low["department"] == "Academic Affairs / Department Office"
 
-    monkeypatch.setattr("ml.prediction.predict_category", lambda text: ("Attendance", 0.0))
+    monkeypatch.setattr(
+        "ml.prediction.predict_category", lambda text: ("Attendance", 0.0)
+    )
     zero = analyze_complaint("I request a classroom section change.")
     assert zero["confidence"] == 0.0
     assert zero["department"] == "Academic Affairs / Department Office"
 
-    monkeypatch.setattr("ml.prediction.predict_category", lambda text: ("Technical Support", None))
+    monkeypatch.setattr(
+        "ml.prediction.predict_category", lambda text: ("Technical Support", None)
+    )
     missing = analyze_complaint("The library lights are dim.")
     assert missing["confidence"] is None
     assert missing["category"] == "Technical Support"
@@ -255,20 +279,47 @@ def test_admin_list_and_both_detail_pages_show_confidence(client, app):
     with app.app_context():
         student = User.query.filter_by(email="242740@students.au.edu.pk").first()
         rows = [
-            _complaint(student.id, 74.6, None, "Library", "Library Department", "Normal library score"),
-            _complaint(student.id, 24.6, False, "Classroom", "Administration", "Low classroom score"),
-            _complaint(student.id, 0.0, False, "Classroom", "Administration", "Genuine zero score"),
-            _complaint(student.id, None, True, "Library", "Library Department", "Missing score"),
+            _complaint(
+                student.id,
+                74.6,
+                None,
+                "Library",
+                "Library Department",
+                "Normal library score",
+            ),
+            _complaint(
+                student.id,
+                24.6,
+                False,
+                "Classroom",
+                "Administration",
+                "Low classroom score",
+            ),
+            _complaint(
+                student.id,
+                0.0,
+                False,
+                "Classroom",
+                "Administration",
+                "Genuine zero score",
+            ),
+            _complaint(
+                student.id, None, True, "Library", "Library Department", "Missing score"
+            ),
         ]
         db.session.add_all(rows)
         db.session.commit()
         ids = {row.title: row.id for row in rows}
 
-    client.post('/login', data={
-        'email': '100003@students.au.edu.pk',
-        'password': 'Admin@123',
-    }, follow_redirects=True)
-    listing = client.get('/admin/complaints')
+    client.post(
+        "/login",
+        data={
+            "email": "100003@students.au.edu.pk",
+            "password": "Admin@123",
+        },
+        follow_redirects=True,
+    )
+    listing = client.get("/admin/complaints")
     assert listing.status_code == 200
     list_html = listing.get_data(as_text=True)
     assert "74.6%" in list_html
@@ -304,16 +355,28 @@ def test_admin_list_and_both_detail_pages_show_confidence(client, app):
     assert "Confidence: 74.6%" in normal_html
     assert CONFIDENCE_REVIEW_NOTE not in normal_html
 
-    client.get('/logout', follow_redirects=True)
-    client.post('/login', data={
-        'email': '242740@students.au.edu.pk',
-        'password': 'Student@123',
-    }, follow_redirects=True)
+    client.get("/logout", follow_redirects=True)
+    client.post(
+        "/login",
+        data={
+            "email": "242740@students.au.edu.pk",
+            "password": "Student@123",
+        },
+        follow_redirects=True,
+    )
 
-    student_normal = client.get(f"/student/complaints/{ids['Normal library score']}").get_data(as_text=True)
-    student_low = client.get(f"/student/complaints/{ids['Low classroom score']}").get_data(as_text=True)
-    student_zero = client.get(f"/student/complaints/{ids['Genuine zero score']}").get_data(as_text=True)
-    student_missing = client.get(f"/student/complaints/{ids['Missing score']}").get_data(as_text=True)
+    student_normal = client.get(
+        f"/student/complaints/{ids['Normal library score']}"
+    ).get_data(as_text=True)
+    student_low = client.get(
+        f"/student/complaints/{ids['Low classroom score']}"
+    ).get_data(as_text=True)
+    student_zero = client.get(
+        f"/student/complaints/{ids['Genuine zero score']}"
+    ).get_data(as_text=True)
+    student_missing = client.get(
+        f"/student/complaints/{ids['Missing score']}"
+    ).get_data(as_text=True)
 
     assert "Confidence: 74.6%" in student_normal
     assert CONFIDENCE_REVIEW_NOTE not in student_normal

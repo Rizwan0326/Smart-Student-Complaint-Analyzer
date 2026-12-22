@@ -11,7 +11,7 @@ from ml.summarize import summarize_complaint
 
 @pytest.fixture
 def app():
-    app = create_app('testing')
+    app = create_app("testing")
     with app.app_context():
         db.create_all()
         student = User(name="Aarav", email="242715@students.au.edu.pk", role="student")
@@ -42,7 +42,9 @@ def test_empty_summary():
 
 
 def test_explanation_comes_from_model_weights():
-    result = analyze_complaint("The library wifi is not working and there is no internet.")
+    result = analyze_complaint(
+        "The library wifi is not working and there is no internet."
+    )
     words = result["explanation"]["important_words"]
     assert result["explanation"]["method"] == "model_coefficients"
     assert words
@@ -79,9 +81,13 @@ def test_student_cannot_open_another_students_complaint(client, app):
         db.session.commit()
         complaint_id = complaint.id
 
-    client.post('/login', data={
-        'email': '242716@students.au.edu.pk',
-        'password': 'Student@123',
-    }, follow_redirects=True)
-    response = client.get(f'/student/complaints/{complaint_id}', follow_redirects=True)
+    client.post(
+        "/login",
+        data={
+            "email": "242716@students.au.edu.pk",
+            "password": "Student@123",
+        },
+        follow_redirects=True,
+    )
+    response = client.get(f"/student/complaints/{complaint_id}", follow_redirects=True)
     assert b"Private hostel water issue" not in response.data

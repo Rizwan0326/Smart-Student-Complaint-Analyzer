@@ -8,7 +8,9 @@ def summarize_complaint(text: str, max_sentences: int = 2) -> str:
     cleaned = (text or "").strip()
     if not cleaned:
         return ""
-    sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", cleaned) if part.strip()]
+    sentences = [
+        part.strip() for part in re.split(r"(?<=[.!?])\s+", cleaned) if part.strip()
+    ]
     if not sentences:
         return cleaned[:400]
     if len(sentences) <= max_sentences and len(cleaned) <= 320:

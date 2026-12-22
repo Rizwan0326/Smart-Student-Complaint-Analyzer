@@ -11,7 +11,9 @@ from app.models import Complaint, ComplaintDuplicate
 
 from ml.similarity import pairwise_score
 
-print(pairwise_score(
-    "University library Wi-Fi is not working.",
-    "There is no internet connection in the library.",
-))
+print(
+    pairwise_score(
+        "University library Wi-Fi is not working.",
+        "There is no internet connection in the library.",
+    )
+)

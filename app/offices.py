@@ -48,7 +48,10 @@ def department_for_category(category):
 
 
 def department_names(extra=None):
-    names = [office.name for office in DepartmentOffice.query.order_by(DepartmentOffice.name).all()]
+    names = [
+        office.name
+        for office in DepartmentOffice.query.order_by(DepartmentOffice.name).all()
+    ]
     if not names:
         names = list(dict.fromkeys(CATEGORY_DEPARTMENT_MAP.values()))
     if extra and extra not in names:
@@ -58,15 +61,15 @@ def department_names(extra=None):
 
 def rename_department(office, new_name):
     """Rename an office and the stored label on complaints and staff. Rows are not deleted."""
-    new_name = (new_name or '').strip()
+    new_name = (new_name or "").strip()
     if not new_name or new_name == office.name:
-        return False, 'Enter a different department name.'
+        return False, "Enter a different department name."
     taken = DepartmentOffice.query.filter(
         DepartmentOffice.name == new_name,
         DepartmentOffice.id != office.id,
     ).first()
     if taken is not None:
-        return False, 'That department name is already in use.'
+        return False, "That department name is already in use."
     old_name = office.name
     Complaint.query.filter_by(department=old_name).update(
         {Complaint.department: new_name},
@@ -78,4 +81,4 @@ def rename_department(office, new_name):
     )
     office.name = new_name
     db.session.commit()
-    return True, f'{old_name} is now named {new_name}.'
+    return True, f"{old_name} is now named {new_name}."

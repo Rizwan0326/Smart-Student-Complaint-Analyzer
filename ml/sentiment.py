@@ -81,7 +81,7 @@ def get_vader_analyzer():
 
 
 def _is_negated(text: str, start: int) -> bool:
-    window = text[max(0, start - 48):start]
+    window = text[max(0, start - 48) : start]
     return _NEGATION_RE.search(window) is not None
 
 

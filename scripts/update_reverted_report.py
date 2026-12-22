@@ -2,13 +2,14 @@
 
 import docx
 
+
 def update_report_in_place():
-    doc = docx.Document('NLP_MINI_PROJECT_FINALL.docx')
+    doc = docx.Document("NLP_MINI_PROJECT_FINALL.docx")
 
     # Mapping of paragraph content replacements
     # Title & Header
     doc.paragraphs[0].text = "Smart Student Complaint Analyzer"
-    
+
     # Title Section & Team Members
     doc.paragraphs[3].text = "Title & Team Members"
     doc.paragraphs[4].text = (
@@ -82,10 +83,18 @@ def update_report_in_place():
 
     # References
     doc.paragraphs[43].text = "References"
-    doc.paragraphs[44].text = "Bird, S., Klein, E., & Loper, E., 'Natural Language Processing with Python: Analyzing Text with the Natural Language Toolkit', O'Reilly Media."
-    doc.paragraphs[45].text = "Pedregosa, F., et al., 'Scikit-learn: Machine Learning in Python', Journal of Machine Learning Research, Vol. 12, pp. 2825-2830."
-    doc.paragraphs[46].text = "Hutto, C., & Gilbert, E., 'VADER: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text', Eighth International AAAI Conference on Weblogs and Social Media."
-    doc.paragraphs[47].text = "Grinberg, M., 'Flask Web Development: Developing Web Applications with Python', O'Reilly Media."
+    doc.paragraphs[44].text = (
+        "Bird, S., Klein, E., & Loper, E., 'Natural Language Processing with Python: Analyzing Text with the Natural Language Toolkit', O'Reilly Media."
+    )
+    doc.paragraphs[45].text = (
+        "Pedregosa, F., et al., 'Scikit-learn: Machine Learning in Python', Journal of Machine Learning Research, Vol. 12, pp. 2825-2830."
+    )
+    doc.paragraphs[46].text = (
+        "Hutto, C., & Gilbert, E., 'VADER: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text', Eighth International AAAI Conference on Weblogs and Social Media."
+    )
+    doc.paragraphs[47].text = (
+        "Grinberg, M., 'Flask Web Development: Developing Web Applications with Python', O'Reilly Media."
+    )
 
     # Project Summary
     doc.paragraphs[49].text = "Project Summary"
@@ -93,8 +102,11 @@ def update_report_in_place():
         "Smart Student Complaint Analyzer combines natural language preprocessing, TF-IDF vectorization, machine learning classification, VADER sentiment analysis, and a responsive Flask web application into one cohesive campus grievance management system. The project highlights how foundational NLP techniques can be practically engineered to solve real-world institutional triage and tracking challenges."
     )
 
-    doc.save('NLP_MINI_PROJECT_FINALL.docx')
-    print("Updated NLP_MINI_PROJECT_FINALL.docx successfully in-place with original template formatting!")
+    doc.save("NLP_MINI_PROJECT_FINALL.docx")
+    print(
+        "Updated NLP_MINI_PROJECT_FINALL.docx successfully in-place with original template formatting!"
+    )
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     update_report_in_place()

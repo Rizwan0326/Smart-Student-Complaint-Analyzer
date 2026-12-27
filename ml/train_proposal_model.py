@@ -224,6 +224,7 @@ def train_category(frame: pd.DataFrame) -> dict:
     )
     x_train = vectorizer.fit_transform(train_text)
     x_test = vectorizer.transform(test_text)
+    # ML MODEL START: train the Naive Bayes complaint-category classifier.
     classifier = MultinomialNB(alpha=0.5)
     classifier.fit(x_train, train_y)
     predicted = classifier.predict(x_test)
@@ -291,6 +292,7 @@ def train_priority(frame: pd.DataFrame) -> dict:
     vectorizer = TfidfVectorizer(
         ngram_range=(1, 2), max_features=4000, sublinear_tf=True, min_df=1
     )
+    # ML MODEL START: train the Naive Bayes priority classifier.
     classifier = MultinomialNB(alpha=0.5)
     classifier.fit(vectorizer.fit_transform(train_text), train_y)
     joblib.dump(classifier, Config.MODELS_DIR / "priority_classifier.pkl")

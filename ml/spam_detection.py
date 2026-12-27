@@ -28,6 +28,7 @@ def _model_paths():
     return model_path, vectorizer_path
 
 
+# ML MODEL START: load the saved Random Forest spam/irrelevant-text classifier.
 def load_spam_assets(force=False):
     """Load and cache the spam model. Missing files leave the detector unavailable."""
     global _MODEL, _BUNDLE, _LOADED

@@ -206,6 +206,7 @@ def text_fingerprint(text: str) -> str:
     return hashlib.sha256(sbert_clean(text).encode("utf-8")).hexdigest()
 
 
+# ML MODEL START: load Sentence-BERT for semantic similarity; encoding can fall back to TF-IDF.
 def load_sentence_model(force=False):
     """Lazy-load and cache the local Sentence-BERT model on CPU."""
     global _SBERT_MODEL, _SBERT_ERROR, _SBERT_LOAD_ATTEMPTED

@@ -188,6 +188,7 @@ def _model_source(name: str, cache_dir: Path) -> str:
     raise FileNotFoundError("The local emotion model is missing. Install its snapshot before scoring.")
 
 
+# ML MODEL START: load the pretrained DistilBERT emotion classifier.
 def load_emotion_model(force=False):
     """Lazy-load the local DistilBERT emotion model on CPU."""
     with _LOAD_LOCK:

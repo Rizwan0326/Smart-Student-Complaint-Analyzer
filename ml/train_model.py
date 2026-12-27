@@ -75,7 +75,7 @@ def train_complaint_classifier():
     X_test_vec = vectorizer.transform(X_test)
     print(f"[*] Vocabulary size: {len(vectorizer.vocabulary_)} features")
 
-    # Model Training: Multinomial Logistic Regression
+    # ML MODEL START: train the complaint-category Logistic Regression classifier.
     print(
         "[*] Training Logistic Regression Classifier (LBFGS with L2 regularization)..."
     )

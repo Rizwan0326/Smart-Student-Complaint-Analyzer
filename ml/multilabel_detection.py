@@ -105,6 +105,7 @@ def _compatible(model, vectorizer, binarizer, thresholds) -> str:
     return ""
 
 
+# ML MODEL START: load the One-vs-Rest Logistic Regression category model.
 def load_multilabel_assets(force=False):
     """Load and cache the multi-label artifacts. Missing files stay unavailable."""
     global _MODEL, _VECTORIZER, _BINARIZER, _THRESHOLDS, _METADATA

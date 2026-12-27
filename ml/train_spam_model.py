@@ -123,6 +123,7 @@ def train():
 
     bundle, x_train = fit_feature_bundle(train_texts)
     x_test = transform_texts(bundle, test_texts)
+    # ML MODEL START: train the Random Forest spam/irrelevant-text classifier.
     classifier = RandomForestClassifier(
         n_estimators=220,
         random_state=42,

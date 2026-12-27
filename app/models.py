@@ -352,6 +352,7 @@ class Complaint(db.Model):
     )
 
 
+# DATABASE MODEL START: records for similarity, spam, multi-label, and clustering features.
 class ComplaintDuplicate(db.Model):
     """A suggested related complaint. Nothing is merged or deleted."""
 

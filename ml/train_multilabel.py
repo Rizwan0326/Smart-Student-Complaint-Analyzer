@@ -240,6 +240,7 @@ def train_and_evaluate():
 
     vectorizer = build_vectorizer()
     x_train = vectorizer.fit_transform([multilabel_preprocess(text) for text in train["text"]])
+    # ML MODEL START: train a Logistic Regression classifier for each category.
     model = OneVsRestClassifier(
         LogisticRegression(
             max_iter=400,

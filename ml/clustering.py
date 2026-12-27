@@ -241,6 +241,7 @@ def max_evaluable_k(matrix) -> int:
 
 
 def run_kmeans(matrix, k: int) -> KMeans:
+    # ML MODEL START: fit K-Means to group complaint embeddings.
     model = KMeans(
         n_clusters=int(k),
         init=KMEANS_INIT,

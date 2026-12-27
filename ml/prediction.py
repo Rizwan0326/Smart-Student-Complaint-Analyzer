@@ -97,6 +97,7 @@ _MODEL = None
 _VECTORIZER = None
 
 
+# ML MODEL START: load the saved complaint-category classifier and TF-IDF vectorizer.
 def load_ml_assets():
     """Load and cache the trained ML model and TF-IDF vectorizer."""
     global _MODEL, _VECTORIZER
@@ -261,6 +262,7 @@ _PRIORITY_VECTORIZER = None
 _PRIORITY_LOADED = False
 
 
+# ML MODEL START: load and run the saved Naive Bayes priority classifier.
 def _predict_priority_model(text: str):
     """Return the saved priority Naive Bayes label, or None when it is absent."""
     global _PRIORITY_MODEL, _PRIORITY_VECTORIZER, _PRIORITY_LOADED

@@ -102,6 +102,18 @@ class Config:
     MULTILABEL_MODEL_VERSION = os.environ.get(
         "MULTILABEL_MODEL_VERSION", "ovr-logreg-tfidf-v1"
     )
+    SMART_REPLY_MODEL_PATH = MODELS_DIR / "smart_reply_svm.pkl"
+    SMART_REPLY_VECTORIZER_PATH = MODELS_DIR / "smart_reply_vectorizer.pkl"
+    SMART_REPLY_ENCODER_PATH = MODELS_DIR / "smart_reply_label_encoder.pkl"
+    SMART_REPLY_EVALUATION_PATH = MODELS_DIR / "smart_reply_evaluation.json"
+    SMART_REPLY_METADATA_PATH = MODELS_DIR / "smart_reply_metadata.json"
+    SMART_REPLY_MODEL_VERSION = os.environ.get(
+        "SMART_REPLY_MODEL_VERSION", "svm-tfidf-smart-reply-v1"
+    )
+    NER_MODEL_PATH = MODELS_DIR / "ner_crf_model.pkl"
+    NER_EVALUATION_PATH = MODELS_DIR / "ner_evaluation.json"
+    NER_METADATA_PATH = MODELS_DIR / "ner_metadata.json"
+    NER_MODEL_VERSION = os.environ.get("NER_MODEL_VERSION", "crf-campus-ner-v1")
 
     # Safely ensure required runtime directories exist
     try:

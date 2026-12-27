@@ -1,0 +1,51 @@
+<div class="border rounded p-3 mb-3 bg-light" id="smartReplyAssistant"
+     data-generate-url="{{ smart_reply_generate_url }}"
+     data-feedback-url="{{ smart_reply_feedback_url }}"
+     data-textarea-id="{{ smart_reply_textarea_id }}">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="fw-bold text-dark"><i class="bi bi-chat-quote me-1 text-primary"></i>AI Smart Reply Assistant</div>
+        <button type="button" class="btn btn-sm btn-primary" id="generateSmartReply">Generate AI Reply</button>
+    </div>
+    <p class="small text-muted mb-2">This assistant recommends a reviewed reply template from a trained Support Vector Machine. It does not generate free-form text, and it never sends a reply to the student.</p>
+    <div id="smartReplyStatus" class="small text-muted mb-2" role="status" aria-live="polite">
+        {% if smart_reply and not smart_reply.suggested_reply %}
+            Please review this complaint and write a manual response.
+        {% elif smart_reply %}
+            Last recommendation is ready for review. Generate again to refresh it.
+        {% else %}
+            Generate a recommendation when you want a draft. Manual replies still work if the model is unavailable.
+        {% endif %}
+    </div>
+    <div id="smartReplyManualWarning" class="alert alert-warning py-2 small {% if not smart_reply or not smart_reply.needs_manual_review %}d-none{% endif %}">
+        This complaint requires manual review.
+    </div>
+    <div id="smartReplyUrgentWarning" class="alert alert-danger py-2 small {% if not smart_reply or not smart_reply.urgent_human_review %}d-none{% endif %}">
+        This complaint may need urgent human attention. Existing escalation is not delayed.
+    </div>
+    <div class="small mb-1"><strong>Predicted response intent:</strong> <span id="smartReplyIntent">{{ smart_reply.predicted_intent if smart_reply and smart_reply.predicted_intent else 'Not generated' }}</span></div>
+    <div class="small mb-1"><strong>Confidence:</strong> <span id="smartReplyConfidence">{% if smart_reply and smart_reply.confidence is not none %}{{ '%.1f'|format(smart_reply.confidence * 100) }}%{% else %}Not available{% endif %}</span></div>
+    <div class="small mb-2"><strong>Model name:</strong> <span id="smartReplyModel">{{ smart_reply.model_name if smart_reply and smart_reply.model_name else 'Linear Support Vector Machine' }}</span></div>
+    <label class="form-label small fw-semibold" for="smartReplySuggested">Recommended response</label>
+    <textarea class="form-control mb-2" id="smartReplySuggested" rows="4" readonly>{{ smart_reply.suggested_reply if smart_reply else '' }}</textarea>
+    <div class="small fw-semibold mb-1">Alternative responses</div>
+    <div id="smartReplyAlternatives" class="mb-3">
+        {% if smart_reply and smart_reply.alternative_replies %}
+            {% for item in smart_reply.alternative_replies %}
+            <div class="border rounded p-2 mb-2 bg-white">
+                <div class="small text-muted mb-1">{{ item.intent if item.intent else 'Alternative' }}</div>
+                <div class="small">{{ item.reply if item.reply else item }}</div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2 smart-reply-alt" data-reply="{{ item.reply if item.reply else item }}">Use this alternative</button>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="small text-muted">No alternative responses yet.</div>
+        {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-success" id="useSuggestedReply">Use Suggested Reply</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="editSuggestedReply">Edit Reply</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="discardSuggestedReply">Discard</button>
+    </div>
+    <input type="hidden" name="smart_reply_prediction_id" id="smartReplyPredictionId" value="{{ smart_reply.id if smart_reply else '' }}">
+    <input type="hidden" name="smart_reply_feedback" id="smartReplyFeedback" value="">
+</div>

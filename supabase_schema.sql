@@ -257,6 +257,72 @@ CREATE TABLE IF NOT EXISTS complaint_category_review_events (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS smart_reply_predictions (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    actor_id INTEGER REFERENCES users(id),
+    predicted_intent VARCHAR(80),
+    confidence DOUBLE PRECISION,
+    suggested_reply TEXT,
+    alternative_replies_json TEXT,
+    model_name VARCHAR(120),
+    model_version VARCHAR(80),
+    needs_manual_review BOOLEAN DEFAULT FALSE,
+    urgent_human_review BOOLEAN DEFAULT FALSE,
+    inference_time DOUBLE PRECISION,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS smart_reply_feedback (
+    id SERIAL PRIMARY KEY,
+    prediction_id INTEGER NOT NULL REFERENCES smart_reply_predictions(id) ON DELETE CASCADE,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    actor_id INTEGER REFERENCES users(id),
+    action VARCHAR(20) NOT NULL,
+    submitted_text TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ner_analysis_status VARCHAR(40) DEFAULT 'not_analyzed';
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ner_model_version VARCHAR(80);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ner_analyzed_at TIMESTAMP;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ner_needs_review BOOLEAN DEFAULT FALSE;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ner_entity_count INTEGER;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ner_source_json TEXT;
+
+CREATE TABLE IF NOT EXISTS complaint_entities (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    entity_text VARCHAR(200) NOT NULL,
+    entity_label VARCHAR(40) NOT NULL,
+    start_pos INTEGER NOT NULL,
+    end_pos INTEGER NOT NULL,
+    source_field VARCHAR(40) NOT NULL DEFAULT 'description',
+    confidence DOUBLE PRECISION,
+    model_version VARCHAR(80),
+    review_status VARCHAR(30) NOT NULL DEFAULT 'pending',
+    original_text VARCHAR(200),
+    original_label VARCHAR(40),
+    original_start INTEGER,
+    original_end INTEGER,
+    predicted_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS ner_review_events (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    entity_id INTEGER REFERENCES complaint_entities(id) ON DELETE SET NULL,
+    actor_id INTEGER REFERENCES users(id),
+    action VARCHAR(40) NOT NULL,
+    previous_label VARCHAR(40),
+    new_label VARCHAR(40),
+    previous_text VARCHAR(200),
+    new_text VARCHAR(200),
+    note TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_complaints_student_id ON complaints(student_id);
 CREATE INDEX IF NOT EXISTS idx_complaints_status ON complaints(status);

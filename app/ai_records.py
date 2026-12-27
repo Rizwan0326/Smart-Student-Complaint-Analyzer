@@ -11,6 +11,13 @@ from ml.similarity import embedding_for_text, find_similar
 logger = logging.getLogger(__name__)
 
 
+def persist_pending_ner(complaint: Complaint) -> None:
+    """Save NER results after a complaint is stored. Failure must not undo submission."""
+    from app.ner_records import persist_complaint_entities
+
+    persist_complaint_entities(complaint)
+
+
 def apply_analysis(complaint: Complaint, analysis: dict) -> None:
     """Copy pipeline output onto a complaint. Missing optional pieces stay empty."""
     complaint.category = analysis.get("category") or complaint.category or "Other"

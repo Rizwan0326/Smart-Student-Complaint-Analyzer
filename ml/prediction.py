@@ -153,6 +153,16 @@ def _phrase_list(phrases: list) -> str:
     return ", ".join(unique[:5])
 
 
+def has_present_safety_risk(text: str, extra_patterns=()) -> bool:
+    """Check hazard wording separately from non-safety reasons for High priority."""
+    patterns = [*_SAFETY_PATTERNS, *extra_patterns]
+    return any(
+        _matching_phrases(clause, patterns)
+        for clause in _clauses(text or "")
+        if not _is_historical(clause) and not _matching_phrases(clause, _RESOLUTION_PATTERNS)
+    )
+
+
 def assess_priority(text: str, sentiment_score: float, category: str) -> tuple:
     """Return (priority, reason) from present, unresolved complaint wording.
 

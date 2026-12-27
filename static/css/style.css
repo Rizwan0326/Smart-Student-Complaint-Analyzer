@@ -1070,7 +1070,7 @@ body.auth-body footer {
     flex-direction: column;
     gap: 1rem;
     padding: 1.1rem 0.9rem 1rem;
-    background: linear-gradient(180deg, var(--night) 0%, #0b203d 100%);
+    background: var(--night);
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     overflow-y: auto;
 }
@@ -1084,13 +1084,19 @@ body.auth-body footer {
 
 .app-sidebar .au-logo {
     display: block;
-    width: 100%;
+    width: 160px;
     height: auto;
     max-height: none;
+    margin: 4px auto 10px;
 }
 
 .app-sidebar-nav {
-    gap: 0.2rem;
+    gap: 6px;
+}
+
+.app-sidebar .nav-link i,
+.au-sidebar .nav-link i {
+    color: #80dcff;
 }
 
 .app-sidebar .nav-link {
@@ -1131,8 +1137,8 @@ body.auth-body footer {
     margin-bottom: 0.75rem;
     padding: 0.15rem 0.55rem;
     border-radius: 999px;
-    background: rgba(29, 109, 255, 0.22);
-    color: #bfdbfe;
+    background: #133354;
+    color: #9ceaff;
     border: 1px solid rgba(147, 197, 253, 0.4);
     font-size: 0.68rem;
     font-weight: 700;
@@ -1390,7 +1396,7 @@ html[data-body-theme="white"] body.home-page footer .badge {
 
 html[data-body-theme="white"] .app-sidebar,
 html[data-body-theme="navy"] .app-sidebar {
-    background: linear-gradient(180deg, var(--night) 0%, #0b203d 100%);
+    background: var(--night);
     color: #ffffff;
     border-right-color: rgba(255, 255, 255, 0.08);
 }
@@ -1478,6 +1484,18 @@ html[data-body-theme="navy"] :is(.form-select, .form-control) { color-scheme: da
 html[data-body-theme="navy"] .form-select {
     --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23acebff' stroke-linecap='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 }
+.ner-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+.ner-card { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.75rem; }
+.ner-legend { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ner-mark { border-radius: 0.3rem; padding: 0.05rem 0.3rem; color: #08111f; }
+.ner-building { background: #8cb4ff; }
+.ner-room { background: #c4a6ff; }
+.ner-equipment { background: #ffbf80; }
+.ner-course { background: #8ee0b0; }
+.ner-course-code { background: #9aa7ff; }
+.ner-date { background: #ff9aa8; }
+.ner-time { background: #ffe08a; }
+.ner-location { background: #7eddd3; }
 html[data-body-theme="white"] .app-shell :is(select option, .page-link, .nlp-card) {
     background: var(--card-bg);
     color: var(--text-main);

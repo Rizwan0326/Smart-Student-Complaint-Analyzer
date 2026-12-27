@@ -144,6 +144,8 @@ def create_app(config_name=None):
                 ensure_clustering_schema()
                 ensure_emotion_columns()
                 ensure_multilabel_schema()
+                ensure_smart_reply_schema()
+                ensure_ner_schema()
                 from app.offices import ensure_departments
 
                 ensure_departments()
@@ -411,6 +413,48 @@ def ensure_multilabel_schema():
         "complaint_category_predictions",
         "complaint_category_review_events",
     }
+    if needed - tables:
+        db.create_all()
+
+
+def ensure_smart_reply_schema():
+    """Create smart-reply tables when they are missing. Existing rows stay in place."""
+    from sqlalchemy import inspect
+
+    inspector = inspect(db.engine)
+    tables = set(inspector.get_table_names())
+    needed = {"smart_reply_predictions", "smart_reply_feedback"}
+    if needed - tables:
+        db.create_all()
+
+
+def ensure_ner_schema():
+    """Add NER columns and tables. Existing complaints stay not analyzed."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(db.engine)
+    tables = set(inspector.get_table_names())
+    if "complaints" in tables:
+        columns = {column["name"] for column in inspector.get_columns("complaints")}
+        additions = {
+            "ner_analysis_status": "VARCHAR(40)",
+            "ner_model_version": "VARCHAR(80)",
+            "ner_analyzed_at": "DATETIME",
+            "ner_needs_review": "BOOLEAN",
+            "ner_entity_count": "INTEGER",
+            "ner_source_json": "TEXT",
+        }
+        for name, kind in additions.items():
+            if name not in columns:
+                db.session.execute(text(f"ALTER TABLE complaints ADD COLUMN {name} {_sql_type(kind)}"))
+        db.session.execute(
+            text(
+                "UPDATE complaints SET ner_analysis_status = 'not_analyzed' "
+                "WHERE ner_analysis_status IS NULL OR ner_analysis_status = ''"
+            )
+        )
+        db.session.commit()
+    needed = {"complaint_entities", "ner_review_events"}
     if needed - tables:
         db.create_all()
 

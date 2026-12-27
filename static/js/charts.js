@@ -458,6 +458,157 @@ function initEmotionTrend(canvasId, monthly) {
     });
 }
 
+function initSmartReplyIntentChart(canvasId, intentCounts) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const labels = Object.keys(intentCounts || {});
+    const counts = Object.values(intentCounts || {});
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels.length ? labels : ['No recommendations yet'],
+            datasets: [{ label: 'Recommendations', data: counts.length ? counts : [0], backgroundColor: CHART_COLORS.palette[0] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+}
+
+function initSmartReplyFeedbackChart(canvasId, feedbackChart) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !feedbackChart) return;
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(feedbackChart),
+            datasets: [{ data: Object.values(feedbackChart), backgroundColor: [CHART_COLORS.success, CHART_COLORS.warning, CHART_COLORS.danger] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+}
+
+function initSmartReplyComparisonChart(canvasId, comparison) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !comparison || !comparison.labels) return;
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: comparison.labels,
+            datasets: [
+                { label: 'Accuracy', data: comparison.accuracy || [], backgroundColor: CHART_COLORS.palette[0] },
+                { label: 'Macro F1', data: comparison.macro_f1 || [], backgroundColor: CHART_COLORS.palette[1] }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 1 } } }
+    });
+}
+
+function initNerBarChart(canvasId, counts) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const labels = Object.keys(counts || {});
+    const values = Object.values(counts || {});
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels.length ? labels : ['No entities yet'],
+            datasets: [{ label: 'Count', data: values.length ? values : [0], backgroundColor: CHART_COLORS.palette[0] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+}
+
+function initNerTrendChart(canvasId, monthly) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: (monthly && monthly.labels && monthly.labels.length) ? monthly.labels : ['No history yet'],
+            datasets: [{ label: 'Entities', data: (monthly && monthly.counts && monthly.counts.length) ? monthly.counts : [0], borderColor: CHART_COLORS.palette[1], tension: 0.2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+}
+
+function initNerComparisonChart(canvasId, comparison) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !comparison) return;
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: comparison.labels || [],
+            datasets: [{ label: 'Held-out micro F1', data: comparison.micro_f1 || [], backgroundColor: [CHART_COLORS.palette[2], CHART_COLORS.palette[0]] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 1 } } }
+    });
+}
+
+function initSmartReplyConfusionChart(canvasId, confusion) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !confusion || !confusion.labels || !confusion.matrix) return;
+    const labels = confusion.labels;
+    const points = [];
+    confusion.matrix.forEach((row, actualIndex) => {
+        (row || []).forEach((value, predictedIndex) => {
+            const count = Number(value) || 0;
+            points.push({
+                x: predictedIndex,
+                y: labels.length - 1 - actualIndex,
+                r: count ? Math.max(4, Math.sqrt(count) * 2.4) : 0,
+                v: count
+            });
+        });
+    });
+    new Chart(canvas, {
+        type: 'bubble',
+        data: {
+            datasets: [{
+                label: 'Held-out test counts',
+                data: points,
+                backgroundColor: 'rgba(54, 131, 252, 0.55)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (context) => {
+                            const point = context.raw || {};
+                            const actual = labels[labels.length - 1 - point.y] || '';
+                            const predicted = labels[point.x] || '';
+                            return `${actual} → ${predicted}: ${point.v || 0}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    min: -0.5,
+                    max: labels.length - 0.5,
+                    title: { display: true, text: 'Predicted intent' },
+                    ticks: {
+                        autoSkip: false,
+                        maxRotation: 60,
+                        minRotation: 45,
+                        callback: (value) => labels[value] || ''
+                    }
+                },
+                y: {
+                    min: -0.5,
+                    max: labels.length - 0.5,
+                    title: { display: true, text: 'Actual intent' },
+                    ticks: {
+                        autoSkip: false,
+                        callback: (value) => labels[labels.length - 1 - value] || ''
+                    }
+                }
+            }
+        }
+    });
+}
+
 function initMultilabelMetrics(canvasId, metrics) {
     const canvas = document.getElementById(canvasId);
     if (!canvas || !metrics || !metrics.labels) return;

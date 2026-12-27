@@ -63,6 +63,25 @@
                         <p class="form-text mb-0">You can edit this complaint and still submit it for human review. An AI result does not delete or permanently reject a complaint.</p>
                     </div>
 
+                    <div class="mb-4 p-3 border rounded">
+                        <h5 class="fw-bold mb-2">AI Detected Information</h5>
+                        <p class="small text-muted">A trained Conditional Random Fields model extracts buildings, rooms, equipment, courses, dates, times, and locations. These suggestions may be incorrect and do not change your original complaint.</p>
+                        <div id="nerDetectedCards" class="ner-card-grid mb-3">
+                            <div class="small text-muted">No entities detected yet.</div>
+                        </div>
+                        <div id="nerPreviewHighlight" class="p-2 bg-light rounded mb-2"></div>
+                        <div class="ner-legend small">
+                            <span class="ner-mark ner-building">Building</span>
+                            <span class="ner-mark ner-room">Room</span>
+                            <span class="ner-mark ner-equipment">Equipment</span>
+                            <span class="ner-mark ner-course">Course</span>
+                            <span class="ner-mark ner-course-code">Course Code</span>
+                            <span class="ner-mark ner-date">Date</span>
+                            <span class="ner-mark ner-time">Time</span>
+                            <span class="ner-mark ner-location">Location</span>
+                        </div>
+                    </div>
+
                     <!-- Action Buttons -->
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                         <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">

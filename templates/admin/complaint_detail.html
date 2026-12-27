@@ -96,6 +96,8 @@
                         </div>
                     </div>
 
+                    {% include "partials/smart_reply.html" %}
+
                     <!-- Official Admin Response -->
                     <div class="mb-4">
                         <label for="admin_response" class="form-label fw-semibold small">Official Resolution / Response Note</label>
@@ -330,6 +332,7 @@
                     </div>
                 </div>
 
+                {% include "partials/ner_panel.html" %}
                 {% include "partials/ai_explanation.html" %}
                 {% include "partials/response_thread.html" %}
                 {% include "partials/status_history.html" %}
@@ -369,4 +372,8 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/smart_reply.js') }}?v=2"></script>
 {% endblock %}

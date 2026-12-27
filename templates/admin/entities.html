@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}AI Entity Extraction - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">AI Entity Extraction</h2>
+        <p class="text-muted small mb-0">A trained Conditional Random Fields model extracts buildings, rooms, equipment, courses, dates, times, and locations. Live counts are separate from synthetic evaluation scores.</p>
+    </div>
+    <form method="POST" action="{{ url_for('admin.analyze_entities_route') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-primary" type="submit">Analyze Existing Complaints</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3"><div class="card stat-card p-3 h-100"><span class="text-muted small">Total analyzed complaints</span><h3 class="fw-bold mb-0">{{ summary.analyzed }}</h3></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card stat-card p-3 h-100"><span class="text-muted small">Total extracted entities</span><h3 class="fw-bold mb-0">{{ summary.entities }}</h3></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card stat-card p-3 h-100"><span class="text-muted small">Unique detected locations</span><h3 class="fw-bold mb-0">{{ summary.locations }}</h3></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card stat-card p-3 h-100"><span class="text-muted small">Pending entity reviews</span><h3 class="fw-bold mb-0">{{ summary.pending_reviews }}</h3></div></div>
+</div>
+
+{% if summary.empty %}
+<p class="text-muted">No complaints have entity results yet. Existing rows stay not analyzed until an administrator starts analysis.</p>
+{% else %}
+<p class="small text-muted">Average entity confidence: {{ summary.average_confidence if summary.average_confidence is not none else 'Not available' }}. {{ summary.awaiting }} complaints are awaiting analysis.</p>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card h-100"><div class="card-header">Most reported buildings</div><div class="card-body">{% for name, count in summary.top_buildings %}<div>{{ name }} ({{ count }})</div>{% else %}<div class="text-muted small">None yet.</div>{% endfor %}</div></div></div>
+    <div class="col-md-3"><div class="card h-100"><div class="card-header">Most reported rooms</div><div class="card-body">{% for name, count in summary.top_rooms %}<div>{{ name }} ({{ count }})</div>{% else %}<div class="text-muted small">None yet.</div>{% endfor %}</div></div></div>
+    <div class="col-md-3"><div class="card h-100"><div class="card-header">Most reported equipment</div><div class="card-body">{% for name, count in summary.top_equipment %}<div>{{ name }} ({{ count }})</div>{% else %}<div class="text-muted small">None yet.</div>{% endfor %}</div></div></div>
+    <div class="col-md-3"><div class="card h-100"><div class="card-header">Most affected courses</div><div class="card-body">{% for name, count in summary.top_courses %}<div>{{ name }} ({{ count }})</div>{% else %}<div class="text-muted small">None yet.</div>{% endfor %}</div></div></div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Synthetic model evaluation</div>
+    <div class="card-body">
+        <p class="small text-muted">These scores come from the held-out synthetic test split. They are not live application statistics.</p>
+        <div>Micro F1: {{ '%.4f'|format(summary.test_micro_f1) if summary.test_micro_f1 is not none else 'Not available' }}</div>
+        <div>Macro F1: {{ '%.4f'|format(summary.test_macro_f1) if summary.test_macro_f1 is not none else 'Not available' }}</div>
+        <div>Precision: {{ '%.4f'|format(summary.test_precision) if summary.test_precision is not none else 'Not available' }}</div>
+        <div>Recall: {{ '%.4f'|format(summary.test_recall) if summary.test_recall is not none else 'Not available' }}</div>
+        <div class="small">Model version: {{ summary.model_version }}</div>
+    </div>
+</div>
+
+<form class="row g-2 mb-4" method="GET">
+    <div class="col-md-2"><input class="form-control" name="building" value="{{ filters.get('building', '') }}" placeholder="Building"></div>
+    <div class="col-md-2"><input class="form-control" name="room" value="{{ filters.get('room', '') }}" placeholder="Room"></div>
+    <div class="col-md-2"><input class="form-control" name="equipment" value="{{ filters.get('equipment', '') }}" placeholder="Equipment"></div>
+    <div class="col-md-2"><input class="form-control" name="course" value="{{ filters.get('course', '') }}" placeholder="Course"></div>
+    <div class="col-md-2">
+        <select class="form-select" name="entity_type">
+            <option value="">Entity type</option>
+            {% for label in ['BUILDING','ROOM','EQUIPMENT','COURSE','COURSE_CODE','DATE','TIME','LOCATION'] %}
+            <option value="{{ label }}" {% if filters.get('entity_type') == label %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" name="review">
+            <option value="">Review status</option>
+            {% for status in ['pending','confirmed','corrected','added','rejected'] %}
+            <option value="{{ status }}" {% if filters.get('review') == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2"><input class="form-control" type="date" name="date_from" value="{{ filters.get('date_from', '') }}"></div>
+    <div class="col-md-2"><input class="form-control" type="date" name="date_to" value="{{ filters.get('date_to', '') }}"></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Entity type distribution</div><div class="card-body"><div style="height:240px;"><canvas id="nerTypeChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Top 10 reported locations</div><div class="card-body"><div style="height:240px;"><canvas id="nerLocationChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Most reported equipment</div><div class="card-body"><div style="height:240px;"><canvas id="nerEquipmentChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Most reported rooms</div><div class="card-body"><div style="height:240px;"><canvas id="nerRoomChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Course-related complaint distribution</div><div class="card-body"><div style="height:240px;"><canvas id="nerCourseChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Monthly entity trends</div><div class="card-body"><div style="height:240px;"><canvas id="nerTrendChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Per-entity precision, recall and F1</div><div class="card-body"><div style="height:240px;"><canvas id="nerMetricsChart"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">CRF vs baseline comparison</div><div class="card-body"><div style="height:240px;"><canvas id="nerComparisonChart"></canvas></div></div></div></div>
+    <div class="col-12"><div class="card"><div class="card-header">Confusion matrix</div><div class="card-body"><div style="height:420px;"><canvas id="nerConfusionChart"></canvas></div></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">Extracted entities</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Complaint</th><th>Text</th><th>Type</th><th>Field</th><th>Confidence</th><th>Review</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td><a href="{{ url_for('admin.complaint_detail', complaint_id=row.complaint_id) }}">#{{ row.complaint_id }}</a></td>
+                    <td>{{ row.entity_text }}</td>
+                    <td>{{ row.entity_label }}</td>
+                    <td>{{ row.source_field }}</td>
+                    <td>{{ '%.2f'|format(row.confidence) if row.confidence is not none else 'Not available' }}</td>
+                    <td>{{ row.review_status }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-muted">No entities match these filters.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div class="card-body d-flex gap-2">
+        {% for number in pagination.iter_pages() %}
+            {% if number %}
+            <a class="btn btn-sm {% if number == pagination.page %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{{ url_for('admin.entities', page=number, building=filters.get('building',''), room=filters.get('room',''), equipment=filters.get('equipment',''), course=filters.get('course',''), entity_type=filters.get('entity_type',''), review=filters.get('review',''), date_from=filters.get('date_from',''), date_to=filters.get('date_to','')) }}">{{ number }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    initNerBarChart('nerTypeChart', {{ charts.types | tojson }});
+    initNerBarChart('nerLocationChart', {{ charts.locations | tojson }});
+    initNerBarChart('nerEquipmentChart', {{ charts.equipment | tojson }});
+    initNerBarChart('nerRoomChart', {{ charts.rooms | tojson }});
+    initNerBarChart('nerCourseChart', {{ charts.courses | tojson }});
+    initNerTrendChart('nerTrendChart', {{ charts.monthly | tojson }});
+    initMultilabelMetrics('nerMetricsChart', {{ charts.metrics | tojson }});
+    initNerComparisonChart('nerComparisonChart', {{ charts.comparison | tojson }});
+    initSmartReplyConfusionChart('nerConfusionChart', {{ charts.confusion | tojson }});
+});
+</script>
+{% endblock %}

@@ -1,5 +1,5 @@
 {% macro nav_icon(name) -%}
-    {% if request.endpoint in ['admin.dashboard', 'staff.dashboard', 'student.dashboard'] %}
+    {% if in_sidebar %}
         <i class="bi bi-{{ name }} me-2" aria-hidden="true"></i>
     {% endif %}
 {%- endmacro %}
@@ -25,6 +25,9 @@
         </li>
         <li class="nav-item">
             <a class="nav-link {% if request.endpoint == 'admin.multilabel' %}active{% endif %}" href="{{ url_for('admin.multilabel') }}">{{ nav_icon('tags') }}Multi-Category Analysis</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.entities' %}active{% endif %}" href="{{ url_for('admin.entities') }}">{{ nav_icon('bounding-box') }}AI Entity Extraction</a>
         </li>
         <li class="nav-item">
             <a class="nav-link {% if request.endpoint == 'admin.students' %}active{% endif %}" href="{{ url_for('admin.students') }}">{{ nav_icon('mortarboard') }}Students</a>

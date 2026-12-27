@@ -9,6 +9,99 @@
 </div>
 
 <div class="card mb-4">
+    <div class="card-header">AI Smart Reply Analytics</div>
+    <div class="card-body">
+        <p class="small text-muted">Recommendations come from a trained Support Vector Machine and reviewed templates. This is not generative AI, and suggestions are never sent automatically.</p>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-lg-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Total recommendations</div><div class="fw-bold">{{ smart_reply.total_recommendations }}</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Accepted recommendations</div><div class="fw-bold">{{ smart_reply.accepted }}</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Edited recommendations</div><div class="fw-bold">{{ smart_reply.edited }}</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="border rounded p-3 h-100"><div class="text-muted small">Rejected recommendations</div><div class="fw-bold">{{ smart_reply.rejected }}</div></div></div>
+        </div>
+        {% if smart_reply.empty_feedback %}
+        <p class="text-muted">No smart-reply feedback has been recorded yet.</p>
+        {% else %}
+        <p class="mb-2">Acceptance rate: <strong>{% if smart_reply.acceptance_rate is not none %}{{ '%.1f'|format(smart_reply.acceptance_rate * 100) }}%{% else %}Not available{% endif %}</strong></p>
+        {% endif %}
+        <p class="mb-2">Average confidence: <strong>{% if smart_reply.average_confidence is not none %}{{ '%.1f'|format(smart_reply.average_confidence * 100) }}%{% else %}Not available{% endif %}</strong></p>
+        <p class="mb-3">Most common response intents:
+            {% if smart_reply.intent_counts %}
+                {% for name, count in smart_reply.intent_counts.items() %}{{ name }} ({{ count }}){% if not loop.last %}, {% endif %}{% endfor %}
+            {% else %}
+                None recorded yet.
+            {% endif %}
+        </p>
+        <div class="border rounded p-3 mb-3">
+            <div class="fw-semibold mb-2">Synthetic model evaluation</div>
+            <p class="small text-muted">These scores come from the held-out synthetic test split. They are not live application usage statistics.</p>
+            <div class="row g-2">
+                <div class="col-md-3"><div class="small text-muted">Model accuracy</div><div class="fw-bold">{% if smart_reply.accuracy is not none %}{{ '%.4f'|format(smart_reply.accuracy) }}{% else %}Not available{% endif %}</div></div>
+                <div class="col-md-3"><div class="small text-muted">Precision</div><div class="fw-bold">{% if smart_reply.precision is not none %}{{ '%.4f'|format(smart_reply.precision) }}{% else %}Not available{% endif %}</div></div>
+                <div class="col-md-3"><div class="small text-muted">Recall</div><div class="fw-bold">{% if smart_reply.recall is not none %}{{ '%.4f'|format(smart_reply.recall) }}{% else %}Not available{% endif %}</div></div>
+                <div class="col-md-3"><div class="small text-muted">F1 score</div><div class="fw-bold">{% if smart_reply.f1 is not none %}{{ '%.4f'|format(smart_reply.f1) }}{% else %}Not available{% endif %}</div></div>
+            </div>
+            {% set stats = smart_reply.evaluation.get('dataset_statistics', {}) %}
+            {% set splits = stats.get('splits', {}) %}
+            {% set held_out = smart_reply.evaluation.get('test', {}) %}
+            <div class="small mt-2">Synthetic examples: {{ smart_reply.dataset_size or 'Not available' }}
+                {% if splits %} ({{ splits.train }} training, {{ splits.validation }} validation, {{ splits.test }} test){% endif %}
+            </div>
+            {% if held_out.get('urgent_examples') is not none %}
+            <div class="small">Urgent complaints flagged: {{ held_out.urgent_flagged_correctly }} of {{ held_out.urgent_examples }}
+                &middot; False alarms: {{ held_out.urgent_false_positives }}</div>
+            <div class="small">Below confidence threshold: {{ '%.2f'|format(held_out.below_threshold_rate * 100) }}%
+                &middot; Manual review including urgent cases: {{ '%.2f'|format(held_out.manual_review_rate * 100) }}%</div>
+            {% endif %}
+            <div class="small">Model version: {{ smart_reply.model_version or 'Not available' }}</div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-6"><div class="chart-area" style="height:240px;"><canvas id="smartReplyIntentChart"></canvas></div></div>
+            <div class="col-lg-6"><div class="chart-area" style="height:240px;"><canvas id="smartReplyFeedbackChart"></canvas></div></div>
+            <div class="col-lg-6"><div class="chart-area" style="height:240px;"><canvas id="smartReplyComparisonChart"></canvas></div></div>
+            <div class="col-12">
+                <div class="fw-semibold mb-2">Confusion matrix</div>
+                {% if smart_reply.confusion and smart_reply.confusion.labels %}
+                <div class="chart-area mb-3" style="height:420px;"><canvas id="smartReplyConfusionChart"></canvas></div>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Actual \\ Predicted</th>{% for label in smart_reply.confusion.labels %}<th class="small">{{ label }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                        {% for label in smart_reply.confusion.labels %}
+                            <tr>
+                                <th class="small">{{ label }}</th>
+                                {% for value in smart_reply.confusion.matrix[loop.index0] %}<td>{{ value }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">The saved confusion matrix is not available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">AI Entity Extraction</div>
+    <div class="card-body">
+        <p class="small text-muted">Live entity counts come from saved complaints. Synthetic held-out scores are listed separately and are not live application statistics.</p>
+        {% if ner.empty %}
+        <p class="text-muted">No entity results have been saved yet.</p>
+        {% else %}
+        <p class="mb-1">{{ ner.analyzed }} complaints have entity results. {{ ner.entities }} active entities are stored. {{ ner.awaiting }} are awaiting analysis.</p>
+        {% endif %}
+        <p class="small mb-2">Held-out synthetic micro F1: {% if ner.test_micro_f1 is not none %}{{ '%.4f'|format(ner.test_micro_f1) }}{% else %}Not available{% endif %}. Model version: {{ ner.model_version or 'Not available' }}.</p>
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6"><div style="height:220px;"><canvas id="nerInsightsTypeChart"></canvas></div></div>
+            <div class="col-lg-6"><div style="height:220px;"><canvas id="nerInsightsComparisonChart"></canvas></div></div>
+        </div>
+        <a href="{{ url_for('admin.entities') }}" class="btn btn-outline-primary btn-sm">Open AI Entity Extraction</a>
+    </div>
+</div>
+
+<div class="card mb-4">
     <div class="card-header">Multi-Category Analysis</div>
     <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
@@ -393,6 +486,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initCategoryChart('insightsCategoryChart', {{ category_data | tojson }});
     initSpamChart('insightsSpamChart', {{ spam_chart | tojson }});
     initDuplicateChart('insightsDuplicateChart', {{ semantic.chart | tojson }});
+    initSmartReplyIntentChart('smartReplyIntentChart', {{ smart_reply.intent_counts | tojson }});
+    initSmartReplyFeedbackChart('smartReplyFeedbackChart', {{ smart_reply.feedback_chart | tojson }});
+    initSmartReplyComparisonChart('smartReplyComparisonChart', {{ smart_reply.comparison_chart | tojson }});
+    initSmartReplyConfusionChart('smartReplyConfusionChart', {{ smart_reply.confusion | tojson }});
+    initNerBarChart('nerInsightsTypeChart', {{ ner_charts.types | tojson }});
+    initNerComparisonChart('nerInsightsComparisonChart', {{ ner_charts.comparison | tojson }});
 });
 </script>
 {% endblock %}

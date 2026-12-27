@@ -52,6 +52,23 @@ from app.utils import (
     is_valid_institutional_email,
     normalize_email,
 )
+from app.ner_records import (
+    analyze_existing_entities,
+    entity_payload,
+    filtered_entities,
+    ner_chart_data,
+    ner_summary,
+    review_entity,
+    running_ner_batch,
+)
+from app.smart_reply_records import (
+    feedback_from_submission,
+    generate_for_complaint,
+    latest_prediction,
+    prediction_payload,
+    discard_prediction,
+    smart_reply_summary,
+)
 from app.workflow import (
     add_response,
     apply_category_correction,
@@ -147,6 +164,7 @@ def dashboard():
         clustering=clustering_summary(),
         emotions=emotion_summary(),
         multilabel=multilabel_summary(),
+        ner=ner_summary(),
     )
 
 
@@ -268,6 +286,16 @@ def complaint_detail(complaint_id):
         spam_labels=SPAM_LABELS,
         emotion=emotion_payload(complaint),
         multilabel=admin_multilabel_payload(complaint),
+        smart_reply=prediction_payload(latest_prediction(complaint.id, current_user.id)),
+        smart_reply_generate_url=url_for(
+            "admin.generate_smart_reply", complaint_id=complaint.id
+        ),
+        smart_reply_feedback_url=url_for(
+            "admin.smart_reply_feedback", complaint_id=complaint.id
+        ),
+        smart_reply_textarea_id="admin_response",
+        ner=entity_payload(complaint, include_rejected=True),
+        allow_ner_review=True,
     )
 
 
@@ -300,14 +328,60 @@ def update_complaint(complaint_id):
     apply_category_correction(complaint, new_category, new_department)
     if previous_category != complaint.category and complaint.multilabel_analysis_status in {"analyzed", "uncertain"}:
         sync_multilabel_review(complaint)
-    if admin_response:
-        add_response(complaint, current_user, admin_response)
+    if admin_response and add_response(complaint, current_user, admin_response):
+        if not feedback_from_submission(complaint, current_user, request.form, admin_response):
+            db.session.rollback()
+            flash("This draft is unavailable. Review the complaint before sending a new reply.", "warning")
+            return redirect(url_for("admin.complaint_detail", complaint_id=complaint_id))
 
     complaint.updated_at = datetime.now(timezone.utc)
     db.session.commit()
 
     flash(f"Complaint #{complaint.id} updated successfully.", "success")
     return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+
+
+@admin_bp.route("/complaints/<int:complaint_id>/smart-reply", methods=["POST"])
+@login_required
+@admin_required
+def generate_smart_reply(complaint_id):
+    """Recommend a reply draft. Status, priority, category, and department stay unchanged."""
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        return jsonify({"error": "Complaint not found"}), 404
+    before = {
+        "status": complaint.status,
+        "priority": complaint.priority,
+        "category": complaint.category,
+        "department": complaint.department,
+        "admin_response": complaint.admin_response,
+    }
+    payload = generate_for_complaint(complaint, current_user)
+    db.session.refresh(complaint)
+    payload["complaint_unchanged"] = (
+        complaint.status == before["status"]
+        and complaint.priority == before["priority"]
+        and complaint.category == before["category"]
+        and complaint.department == before["department"]
+        and complaint.admin_response == before["admin_response"]
+    )
+    payload["sent"] = False
+    return jsonify(payload)
+
+
+@admin_bp.route("/complaints/<int:complaint_id>/smart-reply/feedback", methods=["POST"])
+@login_required
+@admin_required
+def smart_reply_feedback(complaint_id):
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        return jsonify({"error": "Complaint not found"}), 404
+    data = request.get_json(silent=True) or request.form
+    row = discard_prediction(complaint, current_user, data)
+    if row is None:
+        return jsonify({"error": "Feedback could not be recorded"}), 400
+    db.session.commit()
+    return jsonify({"ok": True, "action": row.action, "sent": False})
 
 
 @admin_bp.route("/complaints/<int:complaint_id>/spam-review", methods=["POST"])
@@ -571,6 +645,9 @@ def insights():
         clustering=clustering_summary(),
         emotions=emotion_summary(),
         multilabel=multilabel_summary(),
+        smart_reply=smart_reply_summary(),
+        ner=ner_summary(),
+        ner_charts=ner_chart_data(),
     )
 
 
@@ -1301,3 +1378,53 @@ def settings():
         return redirect(url_for("admin.settings"))
 
     return render_template("admin/settings.html")
+
+
+@admin_bp.route("/entities")
+@login_required
+@admin_required
+def entities():
+    page = max(1, request.args.get("page", 1, type=int) or 1)
+    query = filtered_entities(request.args)
+    pagination = query.paginate(page=page, per_page=20, error_out=False)
+    return render_template(
+        "admin/entities.html",
+        summary=ner_summary(),
+        charts=ner_chart_data(),
+        rows=pagination.items,
+        pagination=pagination,
+        filters=request.args,
+    )
+
+
+@admin_bp.route("/entities/analyze", methods=["POST"])
+@login_required
+@admin_required
+def analyze_entities_route():
+    if running_ner_batch():
+        flash("Entity analysis is already in progress.", "warning")
+        return redirect(url_for("admin.entities"))
+    result = analyze_existing_entities(missing_only=True, reanalyze_version=True)
+    if not result.get("ok"):
+        flash(result.get("error") or "Entity analysis could not be completed.", "warning")
+    else:
+        flash(
+            f"Entity analysis finished. Processed {result.get('processed', 0)} complaints.",
+            "success",
+        )
+    return redirect(url_for("admin.entities"))
+
+
+@admin_bp.route("/complaints/<int:complaint_id>/entities", methods=["POST"])
+@login_required
+@admin_required
+def review_complaint_entity(complaint_id):
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        flash("Complaint not found", "danger")
+        return redirect(url_for("admin.complaints"))
+    ok, message = review_entity(
+        complaint, current_user, request.form.get("action", ""), request.form
+    )
+    flash(message, "success" if ok else "warning")
+    return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))

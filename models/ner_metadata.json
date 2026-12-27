@@ -1,0 +1,65 @@
+{
+  "model_version": "crf-campus-ner-v1",
+  "algorithm": "sklearn_crfsuite.CRF",
+  "model_name": "Conditional Random Fields",
+  "training_date": "2026-12-27T17:58:20Z",
+  "dataset_size": 4020,
+  "entity_labels": [
+    "BUILDING",
+    "ROOM",
+    "EQUIPMENT",
+    "COURSE",
+    "COURSE_CODE",
+    "DATE",
+    "TIME",
+    "LOCATION"
+  ],
+  "feature_configuration": {
+    "tokenizer": "offset-preserving regex",
+    "tagging": "BIO",
+    "uses_gold_labels_at_prediction": false,
+    "features": [
+      "token",
+      "lower",
+      "length",
+      "prefixes",
+      "suffixes",
+      "capitalization",
+      "uppercase",
+      "digit",
+      "alphanumeric",
+      "hyphen",
+      "word_shape",
+      "previous_token",
+      "next_token",
+      "previous_two_tokens",
+      "next_two_tokens",
+      "beginning_of_sentence",
+      "end_of_sentence",
+      "contextual_neighbor_shape",
+      "room_number_patterns",
+      "course_code_patterns",
+      "date_patterns",
+      "time_patterns"
+    ]
+  },
+  "hyperparameters": {
+    "algorithm": "lbfgs",
+    "c1": 0.1,
+    "c2": 0.1,
+    "max_iterations": 100,
+    "all_possible_transitions": true
+  },
+  "splits": {
+    "train": 2822,
+    "validation": 600,
+    "test": 598
+  },
+  "evaluation_metrics": {
+    "test_micro_f1": 0.8256,
+    "test_macro_f1": 0.8467,
+    "baseline_micro_f1": 0.7441
+  },
+  "confidence": "Entity confidence is the geometric mean of CRF token marginal scores. These scores are uncalibrated.",
+  "note": "This model extracts entities. It does not change complaint routing."
+}

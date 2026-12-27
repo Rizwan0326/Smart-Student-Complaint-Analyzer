@@ -24,6 +24,7 @@
             <div class="card-body">
                 <p style="white-space: pre-line;">{{ complaint.description }}</p>
                 <div class="small text-muted">Category {{ complaint.category }} · Priority {{ complaint.priority }} · Confidence {{ complaint.confidence_text }}</div>
+                {% include "partials/ner_panel.html" %}
                 {% if complaint.needs_admin_review %}
                 <div class="small text-muted mt-2">Needs Admin Review. {{ confidence_review_note }}</div>
                 {% endif %}
@@ -45,6 +46,7 @@
                             <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
                         </select>
                     </div>
+                    {% include "partials/smart_reply.html" %}
                     <div class="mb-3">
                         <label class="form-label" for="response">Response to the student</label>
                         <textarea class="form-control" id="response" name="response" rows="4" placeholder="What your department is doing, or how it was resolved"></textarea>
@@ -59,4 +61,8 @@
         {% include "partials/status_history.html" %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/smart_reply.js') }}?v=2"></script>
 {% endblock %}

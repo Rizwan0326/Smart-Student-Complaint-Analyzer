@@ -203,6 +203,14 @@ class Complaint(db.Model):
     multilabel_original_json = db.Column(db.Text, nullable=True)
     multilabel_detected_count = db.Column(db.Integer, nullable=True)
 
+    # Named entity recognition. Older rows stay not_analyzed until scored.
+    ner_analysis_status = db.Column(db.String(40), nullable=True, default="not_analyzed")
+    ner_model_version = db.Column(db.String(80), nullable=True)
+    ner_analyzed_at = db.Column(db.DateTime, nullable=True)
+    ner_needs_review = db.Column(db.Boolean, nullable=True, default=False)
+    ner_entity_count = db.Column(db.Integer, nullable=True)
+    ner_source_json = db.Column(db.Text, nullable=True)
+
     @property
     def emotion_data(self) -> dict:
         from app.emotion_records import emotion_payload
@@ -349,6 +357,26 @@ class Complaint(db.Model):
         backref="complaint",
         lazy=True,
         order_by="ComplaintCategoryReviewEvent.created_at",
+    )
+    smart_reply_predictions = db.relationship(
+        "SmartReplyPrediction",
+        backref="complaint",
+        lazy=True,
+    )
+    smart_reply_feedback = db.relationship(
+        "SmartReplyFeedback",
+        backref="complaint",
+        lazy=True,
+    )
+    entities = db.relationship(
+        "ComplaintEntity",
+        backref="complaint",
+        lazy=True,
+    )
+    ner_review_events = db.relationship(
+        "NerReviewEvent",
+        backref="complaint",
+        lazy=True,
     )
 
 
@@ -510,6 +538,98 @@ class ComplaintCategoryReviewEvent(db.Model):
     new_status = db.Column(db.String(30), nullable=True)
     previous_primary = db.Column(db.String(80), nullable=True)
     new_primary = db.Column(db.String(80), nullable=True)
+    note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User")
+
+
+class SmartReplyPrediction(db.Model):
+    """One staff or administrator smart-reply recommendation. Nothing is sent."""
+
+    __tablename__ = "smart_reply_predictions"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    predicted_intent = db.Column(db.String(80), nullable=True)
+    confidence = db.Column(db.Float, nullable=True)
+    suggested_reply = db.Column(db.Text, nullable=True)
+    alternative_replies_json = db.Column(db.Text, nullable=True)
+    model_name = db.Column(db.String(120), nullable=True)
+    model_version = db.Column(db.String(80), nullable=True)
+    needs_manual_review = db.Column(db.Boolean, nullable=True, default=False)
+    urgent_human_review = db.Column(db.Boolean, nullable=True, default=False)
+    inference_time = db.Column(db.Float, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User")
+
+
+class SmartReplyFeedback(db.Model):
+    """Whether a recommendation was accepted, edited, or rejected. No retraining."""
+
+    __tablename__ = "smart_reply_feedback"
+
+    id = db.Column(db.Integer, primary_key=True)
+    prediction_id = db.Column(
+        db.Integer, db.ForeignKey("smart_reply_predictions.id"), nullable=False, index=True
+    )
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(20), nullable=False)
+    submitted_text = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User")
+    prediction = db.relationship("SmartReplyPrediction")
+
+
+class ComplaintEntity(db.Model):
+    """One extracted entity. Offsets refer to the stored source field text."""
+
+    __tablename__ = "complaint_entities"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    entity_text = db.Column(db.String(200), nullable=False)
+    entity_label = db.Column(db.String(40), nullable=False, index=True)
+    start_pos = db.Column(db.Integer, nullable=False)
+    end_pos = db.Column(db.Integer, nullable=False)
+    source_field = db.Column(db.String(40), nullable=False, default="description")
+    confidence = db.Column(db.Float, nullable=True)
+    model_version = db.Column(db.String(80), nullable=True)
+    review_status = db.Column(db.String(30), nullable=False, default="pending")
+    original_text = db.Column(db.String(200), nullable=True)
+    original_label = db.Column(db.String(40), nullable=True)
+    original_start = db.Column(db.Integer, nullable=True)
+    original_end = db.Column(db.Integer, nullable=True)
+    predicted_at = db.Column(db.DateTime, default=utc_now)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+
+
+class NerReviewEvent(db.Model):
+    """Administrator correction history for extracted entities."""
+
+    __tablename__ = "ner_review_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    entity_id = db.Column(db.Integer, db.ForeignKey("complaint_entities.id"), nullable=True)
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(40), nullable=False)
+    previous_label = db.Column(db.String(40), nullable=True)
+    new_label = db.Column(db.String(40), nullable=True)
+    previous_text = db.Column(db.String(200), nullable=True)
+    new_text = db.Column(db.String(200), nullable=True)
     note = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=utc_now)
 
@@ -680,6 +800,18 @@ def delete_complaint_record(complaint):
         synchronize_session=False
     )
     ComplaintCategoryPrediction.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    SmartReplyFeedback.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    SmartReplyPrediction.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    NerReviewEvent.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    ComplaintEntity.query.filter_by(complaint_id=complaint_id).delete(
         synchronize_session=False
     )
     ComplaintClusterAssignment.query.filter_by(complaint_id=complaint_id).delete(

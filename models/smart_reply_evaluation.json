@@ -1,0 +1,3907 @@
+{
+  "model_version": "svm-tfidf-smart-reply-v1",
+  "algorithm": "Calibrated Linear SVM with TF-IDF",
+  "training_date": "2026-12-27T17:20:24Z",
+  "dataset_size": 8146,
+  "dataset_statistics": {
+    "examples": 8146,
+    "unique_texts": 8146,
+    "groups": 452,
+    "splits": {
+      "train": 5425,
+      "test": 1294,
+      "validation": 1427
+    },
+    "languages": {
+      "english": 3319,
+      "roman": 2914,
+      "mixed": 1913
+    },
+    "intent_distribution": {
+      "Request Payment Reference": 611,
+      "Request Attendance Details": 507,
+      "Request Course Information": 602,
+      "Request Examination Details": 614,
+      "Request Technical Error Details": 614,
+      "Request Device Information": 616,
+      "Request Classroom Location": 798,
+      "Request Registration Details": 508,
+      "Request Supporting Documents": 610,
+      "Request Additional Information": 899,
+      "Acknowledge Complaint": 576,
+      "Urgent Human Review": 612,
+      "Multiple Issues Review": 579
+    }
+  },
+  "selected_threshold": 0.55,
+  "threshold_curves": [
+    {
+      "threshold": 0.2,
+      "coverage": 1.0,
+      "covered_accuracy": 0.8893,
+      "covered_macro_f1": 0.8746,
+      "score": 0.8746
+    },
+    {
+      "threshold": 0.25,
+      "coverage": 1.0,
+      "covered_accuracy": 0.8893,
+      "covered_macro_f1": 0.8746,
+      "score": 0.8746
+    },
+    {
+      "threshold": 0.3,
+      "coverage": 0.9853,
+      "covered_accuracy": 0.8926,
+      "covered_macro_f1": 0.8781,
+      "score": 0.8652
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.9671,
+      "covered_accuracy": 0.8986,
+      "covered_macro_f1": 0.8863,
+      "score": 0.8571
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.9425,
+      "covered_accuracy": 0.8981,
+      "covered_macro_f1": 0.8884,
+      "score": 0.8373
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.9243,
+      "covered_accuracy": 0.9121,
+      "covered_macro_f1": 0.9034,
+      "score": 0.835
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9012,
+      "covered_accuracy": 0.9355,
+      "covered_macro_f1": 0.9276,
+      "score": 0.8359
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.8753,
+      "covered_accuracy": 0.94,
+      "covered_macro_f1": 0.9334,
+      "score": 0.817
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.7722,
+      "covered_accuracy": 0.9546,
+      "covered_macro_f1": 0.9528,
+      "score": 0.7358
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.6783,
+      "covered_accuracy": 0.9566,
+      "covered_macro_f1": 0.9586,
+      "score": 0.6503
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.562,
+      "covered_accuracy": 0.9776,
+      "covered_macro_f1": 0.9748,
+      "score": 0.5479
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.4569,
+      "covered_accuracy": 0.9724,
+      "covered_macro_f1": 0.9641,
+      "score": 0.4405
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.3385,
+      "covered_accuracy": 1.0,
+      "covered_macro_f1": 1.0,
+      "score": 0.3385
+    }
+  ],
+  "training": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "micro_f1": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "per_class": {
+      "Acknowledge Complaint": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 378
+      },
+      "Multiple Issues Review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 381
+      },
+      "Request Additional Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 611
+      },
+      "Request Attendance Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 325
+      },
+      "Request Classroom Location": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 509
+      },
+      "Request Course Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 408
+      },
+      "Request Device Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 417
+      },
+      "Request Examination Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 416
+      },
+      "Request Payment Reference": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 413
+      },
+      "Request Registration Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 327
+      },
+      "Request Supporting Documents": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 412
+      },
+      "Request Technical Error Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 414
+      },
+      "Urgent Human Review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 414
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Acknowledge Complaint",
+        "Multiple Issues Review",
+        "Request Additional Information",
+        "Request Attendance Details",
+        "Request Classroom Location",
+        "Request Course Information",
+        "Request Device Information",
+        "Request Examination Details",
+        "Request Payment Reference",
+        "Request Registration Details",
+        "Request Supporting Documents",
+        "Request Technical Error Details",
+        "Urgent Human Review"
+      ],
+      "matrix": [
+        [
+          378,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          381,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          611,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          325,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          509,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          408,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          417,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          416,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          413,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          327,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          412,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          414,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          414
+        ]
+      ]
+    },
+    "coverage": 1.0,
+    "examples": 5425
+  },
+  "validation": {
+    "accuracy": 0.8893,
+    "precision": 0.8893,
+    "recall": 0.8893,
+    "micro_f1": 0.8893,
+    "macro_f1": 0.8746,
+    "weighted_f1": 0.8831,
+    "macro_precision": 0.9156,
+    "macro_recall": 0.88,
+    "per_class": {
+      "Acknowledge Complaint": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 108
+      },
+      "Multiple Issues Review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 108
+      },
+      "Request Additional Information": {
+        "precision": 0.9338,
+        "recall": 0.9724,
+        "f1": 0.9527,
+        "support": 145
+      },
+      "Request Attendance Details": {
+        "precision": 0.8182,
+        "recall": 0.8901,
+        "f1": 0.8526,
+        "support": 91
+      },
+      "Request Classroom Location": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 145
+      },
+      "Request Course Information": {
+        "precision": 0.8318,
+        "recall": 1.0,
+        "f1": 0.9082,
+        "support": 89
+      },
+      "Request Device Information": {
+        "precision": 1.0,
+        "recall": 0.5046,
+        "f1": 0.6707,
+        "support": 109
+      },
+      "Request Examination Details": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "support": 108
+      },
+      "Request Payment Reference": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 108
+      },
+      "Request Registration Details": {
+        "precision": 1.0,
+        "recall": 0.4066,
+        "f1": 0.5781,
+        "support": 91
+      },
+      "Request Supporting Documents": {
+        "precision": 0.6506,
+        "recall": 1.0,
+        "f1": 0.7883,
+        "support": 108
+      },
+      "Request Technical Error Details": {
+        "precision": 0.6687,
+        "recall": 1.0,
+        "f1": 0.8015,
+        "support": 109
+      },
+      "Urgent Human Review": {
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "support": 108
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Acknowledge Complaint",
+        "Multiple Issues Review",
+        "Request Additional Information",
+        "Request Attendance Details",
+        "Request Classroom Location",
+        "Request Course Information",
+        "Request Device Information",
+        "Request Examination Details",
+        "Request Payment Reference",
+        "Request Registration Details",
+        "Request Supporting Documents",
+        "Request Technical Error Details",
+        "Urgent Human Review"
+      ],
+      "matrix": [
+        [
+          108,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          108,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          141,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          81,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          145,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          89,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          55,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          90,
+          0,
+          0,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          108,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          37,
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          108,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          109,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ]
+    },
+    "coverage": 1.0,
+    "examples": 1427
+  },
+  "test": {
+    "accuracy": 0.8138,
+    "precision": 0.8138,
+    "recall": 0.8138,
+    "micro_f1": 0.8138,
+    "macro_f1": 0.7973,
+    "weighted_f1": 0.8106,
+    "macro_precision": 0.813,
+    "macro_recall": 0.799,
+    "per_class": {
+      "Acknowledge Complaint": {
+        "precision": 0.595,
+        "recall": 0.8,
+        "f1": 0.6825,
+        "support": 90
+      },
+      "Multiple Issues Review": {
+        "precision": 0.7397,
+        "recall": 0.6,
+        "f1": 0.6626,
+        "support": 90
+      },
+      "Request Additional Information": {
+        "precision": 0.9595,
+        "recall": 0.993,
+        "f1": 0.9759,
+        "support": 143
+      },
+      "Request Attendance Details": {
+        "precision": 0.7857,
+        "recall": 0.7253,
+        "f1": 0.7543,
+        "support": 91
+      },
+      "Request Classroom Location": {
+        "precision": 0.8889,
+        "recall": 1.0,
+        "f1": 0.9412,
+        "support": 144
+      },
+      "Request Course Information": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 105
+      },
+      "Request Device Information": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 90
+      },
+      "Request Examination Details": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 90
+      },
+      "Request Payment Reference": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6667,
+        "support": 90
+      },
+      "Request Registration Details": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6667,
+        "support": 90
+      },
+      "Request Supporting Documents": {
+        "precision": 0.8036,
+        "recall": 1.0,
+        "f1": 0.8911,
+        "support": 90
+      },
+      "Request Technical Error Details": {
+        "precision": 0.6636,
+        "recall": 0.8022,
+        "f1": 0.7264,
+        "support": 91
+      },
+      "Urgent Human Review": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "support": 90
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Acknowledge Complaint",
+        "Multiple Issues Review",
+        "Request Additional Information",
+        "Request Attendance Details",
+        "Request Classroom Location",
+        "Request Course Information",
+        "Request Device Information",
+        "Request Examination Details",
+        "Request Payment Reference",
+        "Request Registration Details",
+        "Request Supporting Documents",
+        "Request Technical Error Details",
+        "Urgent Human Review"
+      ],
+      "matrix": [
+        [
+          72,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          54,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          142,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          19,
+          6,
+          66,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          144,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          70,
+          0,
+          0,
+          0,
+          18,
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ],
+        [
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          72,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          90,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          73,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ]
+    },
+    "coverage": 0.7697,
+    "examples": 1294,
+    "manual_review_rate": 0.2859,
+    "below_threshold_rate": 0.2303,
+    "manual_review_count": 370,
+    "urgent_flag_count": 108,
+    "urgent_examples": 90,
+    "urgent_flagged_correctly": 90,
+    "urgent_false_positives": 18,
+    "urgent_missed": 0
+  },
+  "english_test": {
+    "accuracy": 0.7103,
+    "precision": 0.7103,
+    "recall": 0.7103,
+    "micro_f1": 0.7103,
+    "macro_f1": 0.6846,
+    "weighted_f1": 0.7007,
+    "macro_precision": 0.7319,
+    "macro_recall": 0.6898,
+    "per_class": {
+      "Acknowledge Complaint": {
+        "precision": 0.5806,
+        "recall": 0.5,
+        "f1": 0.5373,
+        "support": 36
+      },
+      "Multiple Issues Review": {
+        "precision": 0.4865,
+        "recall": 0.5,
+        "f1": 0.4932,
+        "support": 36
+      },
+      "Request Additional Information": {
+        "precision": 1.0,
+        "recall": 0.9811,
+        "f1": 0.9905,
+        "support": 53
+      },
+      "Request Attendance Details": {
+        "precision": 0.5,
+        "recall": 0.4865,
+        "f1": 0.4932,
+        "support": 37
+      },
+      "Request Classroom Location": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571,
+        "support": 54
+      },
+      "Request Course Information": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 36
+      },
+      "Request Device Information": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 36
+      },
+      "Request Examination Details": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 36
+      },
+      "Request Payment Reference": {
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 36
+      },
+      "Request Registration Details": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "support": 36
+      },
+      "Request Supporting Documents": {
+        "precision": 0.878,
+        "recall": 1.0,
+        "f1": 0.9351,
+        "support": 36
+      },
+      "Request Technical Error Details": {
+        "precision": 0.4865,
+        "recall": 0.5,
+        "f1": 0.4932,
+        "support": 36
+      },
+      "Urgent Human Review": {
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 36
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Acknowledge Complaint",
+        "Multiple Issues Review",
+        "Request Additional Information",
+        "Request Attendance Details",
+        "Request Classroom Location",
+        "Request Course Information",
+        "Request Device Information",
+        "Request Examination Details",
+        "Request Payment Reference",
+        "Request Registration Details",
+        "Request Supporting Documents",
+        "Request Technical Error Details",
+        "Urgent Human Review"
+      ],
+      "matrix": [
+        [
+          18,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          52,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          19,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ],
+        [
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36
+        ]
+      ]
+    },
+    "coverage": 1.0,
+    "examples": 504,
+    "labels_evaluated": [
+      "Acknowledge Complaint",
+      "Multiple Issues Review",
+      "Request Additional Information",
+      "Request Attendance Details",
+      "Request Classroom Location",
+      "Request Course Information",
+      "Request Device Information",
+      "Request Examination Details",
+      "Request Payment Reference",
+      "Request Registration Details",
+      "Request Supporting Documents",
+      "Request Technical Error Details",
+      "Urgent Human Review"
+    ]
+  },
+  "roman_urdu_test": {
+    "accuracy": 0.8566,
+    "precision": 0.8566,
+    "recall": 0.8566,
+    "micro_f1": 0.8566,
+    "macro_f1": 0.8154,
+    "weighted_f1": 0.8279,
+    "macro_precision": 0.8333,
+    "macro_recall": 0.8462,
+    "per_class": {
+      "Acknowledge Complaint": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "support": 36
+      },
+      "Multiple Issues Review": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 36
+      },
+      "Request Additional Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 54
+      },
+      "Request Attendance Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      },
+      "Request Classroom Location": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 54
+      },
+      "Request Course Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 34
+      },
+      "Request Device Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      },
+      "Request Examination Details": {
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 36
+      },
+      "Request Payment Reference": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 36
+      },
+      "Request Registration Details": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 36
+      },
+      "Request Supporting Documents": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      },
+      "Request Technical Error Details": {
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 36
+      },
+      "Urgent Human Review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Acknowledge Complaint",
+        "Multiple Issues Review",
+        "Request Additional Information",
+        "Request Attendance Details",
+        "Request Classroom Location",
+        "Request Course Information",
+        "Request Device Information",
+        "Request Examination Details",
+        "Request Payment Reference",
+        "Request Registration Details",
+        "Request Supporting Documents",
+        "Request Technical Error Details",
+        "Urgent Human Review"
+      ],
+      "matrix": [
+        [
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          54,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          34,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          36
+        ]
+      ]
+    },
+    "coverage": 1.0,
+    "examples": 502,
+    "labels_evaluated": [
+      "Acknowledge Complaint",
+      "Multiple Issues Review",
+      "Request Additional Information",
+      "Request Attendance Details",
+      "Request Classroom Location",
+      "Request Course Information",
+      "Request Device Information",
+      "Request Examination Details",
+      "Request Payment Reference",
+      "Request Registration Details",
+      "Request Supporting Documents",
+      "Request Technical Error Details",
+      "Urgent Human Review"
+    ]
+  },
+  "mixed_test": {
+    "accuracy": 0.9201,
+    "precision": 0.9201,
+    "recall": 0.9201,
+    "micro_f1": 0.9201,
+    "macro_f1": 0.9294,
+    "weighted_f1": 0.9189,
+    "macro_precision": 0.9516,
+    "macro_recall": 0.937,
+    "per_class": {
+      "Acknowledge Complaint": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "Multiple Issues Review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "Request Additional Information": {
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "support": 36
+      },
+      "Request Attendance Details": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 18
+      },
+      "Request Classroom Location": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      },
+      "Request Course Information": {
+        "precision": 1.0,
+        "recall": 0.5143,
+        "f1": 0.6792,
+        "support": 35
+      },
+      "Request Device Information": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "Request Examination Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "Request Payment Reference": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "Request Registration Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "Request Supporting Documents": {
+        "precision": 0.5143,
+        "recall": 1.0,
+        "f1": 0.6792,
+        "support": 18
+      },
+      "Request Technical Error Details": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 19
+      },
+      "Urgent Human Review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Acknowledge Complaint",
+        "Multiple Issues Review",
+        "Request Additional Information",
+        "Request Attendance Details",
+        "Request Classroom Location",
+        "Request Course Information",
+        "Request Device Information",
+        "Request Examination Details",
+        "Request Payment Reference",
+        "Request Registration Details",
+        "Request Supporting Documents",
+        "Request Technical Error Details",
+        "Urgent Human Review"
+      ],
+      "matrix": [
+        [
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          36,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          19,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ]
+    },
+    "coverage": 1.0,
+    "examples": 288,
+    "labels_evaluated": [
+      "Acknowledge Complaint",
+      "Multiple Issues Review",
+      "Request Additional Information",
+      "Request Attendance Details",
+      "Request Classroom Location",
+      "Request Course Information",
+      "Request Device Information",
+      "Request Examination Details",
+      "Request Payment Reference",
+      "Request Registration Details",
+      "Request Supporting Documents",
+      "Request Technical Error Details",
+      "Urgent Human Review"
+    ]
+  },
+  "algorithm_comparison": {
+    "naive_bayes": {
+      "validation": {
+        "accuracy": 0.8598,
+        "precision": 0.8598,
+        "recall": 0.8598,
+        "micro_f1": 0.8598,
+        "macro_f1": 0.8535,
+        "weighted_f1": 0.858,
+        "macro_precision": 0.8755,
+        "macro_recall": 0.8544,
+        "per_class": {
+          "Acknowledge Complaint": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Multiple Issues Review": {
+            "precision": 0.8333,
+            "recall": 0.8333,
+            "f1": 0.8333,
+            "support": 108
+          },
+          "Request Additional Information": {
+            "precision": 0.9379,
+            "recall": 0.9379,
+            "f1": 0.9379,
+            "support": 145
+          },
+          "Request Attendance Details": {
+            "precision": 1.0,
+            "recall": 0.7033,
+            "f1": 0.8258,
+            "support": 91
+          },
+          "Request Classroom Location": {
+            "precision": 0.9769,
+            "recall": 0.8759,
+            "f1": 0.9236,
+            "support": 145
+          },
+          "Request Course Information": {
+            "precision": 0.8318,
+            "recall": 1.0,
+            "f1": 0.9082,
+            "support": 89
+          },
+          "Request Device Information": {
+            "precision": 0.5729,
+            "recall": 0.5046,
+            "f1": 0.5366,
+            "support": 109
+          },
+          "Request Examination Details": {
+            "precision": 0.7949,
+            "recall": 0.8611,
+            "f1": 0.8267,
+            "support": 108
+          },
+          "Request Payment Reference": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Request Registration Details": {
+            "precision": 1.0,
+            "recall": 0.6044,
+            "f1": 0.7534,
+            "support": 91
+          },
+          "Request Supporting Documents": {
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 108
+          },
+          "Request Technical Error Details": {
+            "precision": 0.7676,
+            "recall": 1.0,
+            "f1": 0.8685,
+            "support": 109
+          },
+          "Urgent Human Review": {
+            "precision": 1.0,
+            "recall": 0.787,
+            "f1": 0.8808,
+            "support": 108
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Acknowledge Complaint",
+            "Multiple Issues Review",
+            "Request Additional Information",
+            "Request Attendance Details",
+            "Request Classroom Location",
+            "Request Course Information",
+            "Request Device Information",
+            "Request Examination Details",
+            "Request Payment Reference",
+            "Request Registration Details",
+            "Request Supporting Documents",
+            "Request Technical Error Details",
+            "Urgent Human Review"
+          ],
+          "matrix": [
+            [
+              108,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              90,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              136,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              9,
+              0,
+              0
+            ],
+            [
+              0,
+              18,
+              9,
+              64,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              127,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              89,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              55,
+              6,
+              0,
+              0,
+              45,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              93,
+              0,
+              0,
+              0,
+              15,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              108,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              55,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              108,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              109,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              85
+            ]
+          ]
+        },
+        "coverage": 1.0,
+        "examples": 1427
+      },
+      "test": {
+        "accuracy": 0.8223,
+        "precision": 0.8223,
+        "recall": 0.8223,
+        "micro_f1": 0.8223,
+        "macro_f1": 0.7981,
+        "weighted_f1": 0.8093,
+        "macro_precision": 0.8309,
+        "macro_recall": 0.8122,
+        "per_class": {
+          "Acknowledge Complaint": {
+            "precision": 1.0,
+            "recall": 0.2778,
+            "f1": 0.4348,
+            "support": 90
+          },
+          "Multiple Issues Review": {
+            "precision": 0.6545,
+            "recall": 0.4,
+            "f1": 0.4966,
+            "support": 90
+          },
+          "Request Additional Information": {
+            "precision": 1.0,
+            "recall": 0.993,
+            "f1": 0.9965,
+            "support": 143
+          },
+          "Request Attendance Details": {
+            "precision": 0.8372,
+            "recall": 0.7912,
+            "f1": 0.8136,
+            "support": 91
+          },
+          "Request Classroom Location": {
+            "precision": 0.8514,
+            "recall": 0.875,
+            "f1": 0.863,
+            "support": 144
+          },
+          "Request Course Information": {
+            "precision": 0.8269,
+            "recall": 0.819,
+            "f1": 0.823,
+            "support": 105
+          },
+          "Request Device Information": {
+            "precision": 0.605,
+            "recall": 0.8,
+            "f1": 0.689,
+            "support": 90
+          },
+          "Request Examination Details": {
+            "precision": 0.6667,
+            "recall": 0.8,
+            "f1": 0.7273,
+            "support": 90
+          },
+          "Request Payment Reference": {
+            "precision": 0.7143,
+            "recall": 1.0,
+            "f1": 0.8333,
+            "support": 90
+          },
+          "Request Registration Details": {
+            "precision": 0.8257,
+            "recall": 1.0,
+            "f1": 0.9045,
+            "support": 90
+          },
+          "Request Supporting Documents": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 90
+          },
+          "Request Technical Error Details": {
+            "precision": 0.9865,
+            "recall": 0.8022,
+            "f1": 0.8848,
+            "support": 91
+          },
+          "Urgent Human Review": {
+            "precision": 0.8333,
+            "recall": 1.0,
+            "f1": 0.9091,
+            "support": 90
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Acknowledge Complaint",
+            "Multiple Issues Review",
+            "Request Additional Information",
+            "Request Attendance Details",
+            "Request Classroom Location",
+            "Request Course Information",
+            "Request Device Information",
+            "Request Examination Details",
+            "Request Payment Reference",
+            "Request Registration Details",
+            "Request Supporting Documents",
+            "Request Technical Error Details",
+            "Urgent Human Review"
+          ],
+          "matrix": [
+            [
+              25,
+              0,
+              0,
+              0,
+              18,
+              0,
+              29,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              36,
+              0,
+              0,
+              0,
+              0,
+              0,
+              36,
+              18,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              19,
+              0,
+              72,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              126,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              86,
+              0,
+              0,
+              0,
+              19,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              72,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0,
+              72,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              73,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90
+            ]
+          ]
+        },
+        "coverage": 1.0,
+        "examples": 1294
+      }
+    },
+    "logistic_regression": {
+      "validation": {
+        "accuracy": 0.9019,
+        "precision": 0.9019,
+        "recall": 0.9019,
+        "micro_f1": 0.9019,
+        "macro_f1": 0.8966,
+        "weighted_f1": 0.8997,
+        "macro_precision": 0.917,
+        "macro_recall": 0.8943,
+        "per_class": {
+          "Acknowledge Complaint": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Multiple Issues Review": {
+            "precision": 1.0,
+            "recall": 0.9722,
+            "f1": 0.9859,
+            "support": 108
+          },
+          "Request Additional Information": {
+            "precision": 0.8938,
+            "recall": 0.9862,
+            "f1": 0.9377,
+            "support": 145
+          },
+          "Request Attendance Details": {
+            "precision": 1.0,
+            "recall": 0.6484,
+            "f1": 0.7867,
+            "support": 91
+          },
+          "Request Classroom Location": {
+            "precision": 0.9732,
+            "recall": 1.0,
+            "f1": 0.9864,
+            "support": 145
+          },
+          "Request Course Information": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 89
+          },
+          "Request Device Information": {
+            "precision": 0.6548,
+            "recall": 0.5046,
+            "f1": 0.5699,
+            "support": 109
+          },
+          "Request Examination Details": {
+            "precision": 0.9677,
+            "recall": 0.8333,
+            "f1": 0.8955,
+            "support": 108
+          },
+          "Request Payment Reference": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Request Registration Details": {
+            "precision": 1.0,
+            "recall": 0.8022,
+            "f1": 0.8902,
+            "support": 91
+          },
+          "Request Supporting Documents": {
+            "precision": 0.6792,
+            "recall": 1.0,
+            "f1": 0.809,
+            "support": 108
+          },
+          "Request Technical Error Details": {
+            "precision": 0.7517,
+            "recall": 1.0,
+            "f1": 0.8583,
+            "support": 109
+          },
+          "Urgent Human Review": {
+            "precision": 1.0,
+            "recall": 0.8796,
+            "f1": 0.936,
+            "support": 108
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Acknowledge Complaint",
+            "Multiple Issues Review",
+            "Request Additional Information",
+            "Request Attendance Details",
+            "Request Classroom Location",
+            "Request Course Information",
+            "Request Device Information",
+            "Request Examination Details",
+            "Request Payment Reference",
+            "Request Registration Details",
+            "Request Supporting Documents",
+            "Request Technical Error Details",
+            "Urgent Human Review"
+          ],
+          "matrix": [
+            [
+              108,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              105,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              143,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              16,
+              59,
+              0,
+              0,
+              16,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              145,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              89,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              4,
+              0,
+              55,
+              0,
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              108,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              73,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              108,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              109,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              13,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95
+            ]
+          ]
+        },
+        "coverage": 1.0,
+        "examples": 1427
+      },
+      "test": {
+        "accuracy": 0.8223,
+        "precision": 0.8223,
+        "recall": 0.8223,
+        "micro_f1": 0.8223,
+        "macro_f1": 0.8129,
+        "weighted_f1": 0.8187,
+        "macro_precision": 0.8272,
+        "macro_recall": 0.8124,
+        "per_class": {
+          "Acknowledge Complaint": {
+            "precision": 0.6154,
+            "recall": 0.5333,
+            "f1": 0.5714,
+            "support": 90
+          },
+          "Multiple Issues Review": {
+            "precision": 0.7397,
+            "recall": 0.6,
+            "f1": 0.6626,
+            "support": 90
+          },
+          "Request Additional Information": {
+            "precision": 0.9281,
+            "recall": 0.993,
+            "f1": 0.9595,
+            "support": 143
+          },
+          "Request Attendance Details": {
+            "precision": 0.9688,
+            "recall": 0.6813,
+            "f1": 0.8,
+            "support": 91
+          },
+          "Request Classroom Location": {
+            "precision": 0.7079,
+            "recall": 0.875,
+            "f1": 0.7826,
+            "support": 144
+          },
+          "Request Course Information": {
+            "precision": 1.0,
+            "recall": 0.8095,
+            "f1": 0.8947,
+            "support": 105
+          },
+          "Request Device Information": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "support": 90
+          },
+          "Request Examination Details": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "support": 90
+          },
+          "Request Payment Reference": {
+            "precision": 0.7143,
+            "recall": 0.6667,
+            "f1": 0.6897,
+            "support": 90
+          },
+          "Request Registration Details": {
+            "precision": 0.8257,
+            "recall": 1.0,
+            "f1": 0.9045,
+            "support": 90
+          },
+          "Request Supporting Documents": {
+            "precision": 0.8333,
+            "recall": 1.0,
+            "f1": 0.9091,
+            "support": 90
+          },
+          "Request Technical Error Details": {
+            "precision": 0.9865,
+            "recall": 0.8022,
+            "f1": 0.8848,
+            "support": 91
+          },
+          "Urgent Human Review": {
+            "precision": 0.8333,
+            "recall": 1.0,
+            "f1": 0.9091,
+            "support": 90
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Acknowledge Complaint",
+            "Multiple Issues Review",
+            "Request Additional Information",
+            "Request Attendance Details",
+            "Request Classroom Location",
+            "Request Course Information",
+            "Request Device Information",
+            "Request Examination Details",
+            "Request Payment Reference",
+            "Request Registration Details",
+            "Request Supporting Documents",
+            "Request Technical Error Details",
+            "Urgent Human Review"
+          ],
+          "matrix": [
+            [
+              48,
+              0,
+              0,
+              0,
+              36,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              54,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              18,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              19,
+              10,
+              62,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              126,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              85,
+              0,
+              0,
+              0,
+              19,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              72,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              72,
+              0,
+              0,
+              18,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              60,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              16,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              73,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90
+            ]
+          ]
+        },
+        "coverage": 1.0,
+        "examples": 1294
+      }
+    },
+    "linear_svm": {
+      "validation": {
+        "accuracy": 0.8893,
+        "precision": 0.8893,
+        "recall": 0.8893,
+        "micro_f1": 0.8893,
+        "macro_f1": 0.8746,
+        "weighted_f1": 0.8831,
+        "macro_precision": 0.9156,
+        "macro_recall": 0.88,
+        "per_class": {
+          "Acknowledge Complaint": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Multiple Issues Review": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Request Additional Information": {
+            "precision": 0.9338,
+            "recall": 0.9724,
+            "f1": 0.9527,
+            "support": 145
+          },
+          "Request Attendance Details": {
+            "precision": 0.8182,
+            "recall": 0.8901,
+            "f1": 0.8526,
+            "support": 91
+          },
+          "Request Classroom Location": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 145
+          },
+          "Request Course Information": {
+            "precision": 0.8318,
+            "recall": 1.0,
+            "f1": 0.9082,
+            "support": 89
+          },
+          "Request Device Information": {
+            "precision": 1.0,
+            "recall": 0.5046,
+            "f1": 0.6707,
+            "support": 109
+          },
+          "Request Examination Details": {
+            "precision": 1.0,
+            "recall": 0.8333,
+            "f1": 0.9091,
+            "support": 108
+          },
+          "Request Payment Reference": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 108
+          },
+          "Request Registration Details": {
+            "precision": 1.0,
+            "recall": 0.4066,
+            "f1": 0.5781,
+            "support": 91
+          },
+          "Request Supporting Documents": {
+            "precision": 0.6506,
+            "recall": 1.0,
+            "f1": 0.7883,
+            "support": 108
+          },
+          "Request Technical Error Details": {
+            "precision": 0.6687,
+            "recall": 1.0,
+            "f1": 0.8015,
+            "support": 109
+          },
+          "Urgent Human Review": {
+            "precision": 1.0,
+            "recall": 0.8333,
+            "f1": 0.9091,
+            "support": 108
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Acknowledge Complaint",
+            "Multiple Issues Review",
+            "Request Additional Information",
+            "Request Attendance Details",
+            "Request Classroom Location",
+            "Request Course Information",
+            "Request Device Information",
+            "Request Examination Details",
+            "Request Payment Reference",
+            "Request Registration Details",
+            "Request Supporting Documents",
+            "Request Technical Error Details",
+            "Urgent Human Review"
+          ],
+          "matrix": [
+            [
+              108,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              108,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              141,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              10,
+              81,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              145,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              89,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              55,
+              0,
+              0,
+              0,
+              54,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              108,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              37,
+              0,
+              36,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              108,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              109,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90
+            ]
+          ]
+        },
+        "coverage": 1.0,
+        "examples": 1427
+      },
+      "test": {
+        "accuracy": 0.8138,
+        "precision": 0.8138,
+        "recall": 0.8138,
+        "micro_f1": 0.8138,
+        "macro_f1": 0.7973,
+        "weighted_f1": 0.8106,
+        "macro_precision": 0.813,
+        "macro_recall": 0.799,
+        "per_class": {
+          "Acknowledge Complaint": {
+            "precision": 0.595,
+            "recall": 0.8,
+            "f1": 0.6825,
+            "support": 90
+          },
+          "Multiple Issues Review": {
+            "precision": 0.7397,
+            "recall": 0.6,
+            "f1": 0.6626,
+            "support": 90
+          },
+          "Request Additional Information": {
+            "precision": 0.9595,
+            "recall": 0.993,
+            "f1": 0.9759,
+            "support": 143
+          },
+          "Request Attendance Details": {
+            "precision": 0.7857,
+            "recall": 0.7253,
+            "f1": 0.7543,
+            "support": 91
+          },
+          "Request Classroom Location": {
+            "precision": 0.8889,
+            "recall": 1.0,
+            "f1": 0.9412,
+            "support": 144
+          },
+          "Request Course Information": {
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "support": 105
+          },
+          "Request Device Information": {
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8889,
+            "support": 90
+          },
+          "Request Examination Details": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "support": 90
+          },
+          "Request Payment Reference": {
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6667,
+            "support": 90
+          },
+          "Request Registration Details": {
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6667,
+            "support": 90
+          },
+          "Request Supporting Documents": {
+            "precision": 0.8036,
+            "recall": 1.0,
+            "f1": 0.8911,
+            "support": 90
+          },
+          "Request Technical Error Details": {
+            "precision": 0.6636,
+            "recall": 0.8022,
+            "f1": 0.7264,
+            "support": 91
+          },
+          "Urgent Human Review": {
+            "precision": 0.8333,
+            "recall": 1.0,
+            "f1": 0.9091,
+            "support": 90
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "Acknowledge Complaint",
+            "Multiple Issues Review",
+            "Request Additional Information",
+            "Request Attendance Details",
+            "Request Classroom Location",
+            "Request Course Information",
+            "Request Device Information",
+            "Request Examination Details",
+            "Request Payment Reference",
+            "Request Registration Details",
+            "Request Supporting Documents",
+            "Request Technical Error Details",
+            "Urgent Human Review"
+          ],
+          "matrix": [
+            [
+              72,
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              54,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              18,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              142,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              19,
+              6,
+              66,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              144,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              70,
+              0,
+              0,
+              0,
+              18,
+              17,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              72,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18
+            ],
+            [
+              13,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              72,
+              0,
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              54,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              54,
+              0,
+              36,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              18,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              73,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              90
+            ]
+          ]
+        },
+        "coverage": 1.0,
+        "examples": 1294
+      }
+    }
+  },
+  "cross_validation": {
+    "naive_bayes": {
+      "folds": 3,
+      "scoring": "f1_macro",
+      "scores": [
+        0.6602,
+        0.6862,
+        0.7935
+      ],
+      "mean_macro_f1": 0.7133,
+      "preprocessing": "TF-IDF fitted separately in each training fold"
+    },
+    "logistic_regression": {
+      "folds": 3,
+      "scoring": "f1_macro",
+      "scores": [
+        0.6939,
+        0.7229,
+        0.8235
+      ],
+      "mean_macro_f1": 0.7467,
+      "preprocessing": "TF-IDF fitted separately in each training fold"
+    },
+    "linear_svm": {
+      "folds": 3,
+      "scoring": "f1_macro",
+      "scores": [
+        0.6947,
+        0.7221,
+        0.7981
+      ],
+      "mean_macro_f1": 0.7383,
+      "preprocessing": "TF-IDF fitted separately in each training fold"
+    }
+  },
+  "average_inference_time": 7e-06,
+  "limitations": [
+    "The dataset is synthetic and is not a live campus sample.",
+    "The model predicts a response intent, not a free-form generated reply.",
+    "Confidence is a calibrated estimate and can still be wrong.",
+    "Roman Urdu and mixed-language rows are fewer than a full campus sample.",
+    "Feedback is stored for review and is not used to retrain automatically."
+  ],
+  "note": "Training metrics are not test metrics. The threshold was selected on validation only."
+}

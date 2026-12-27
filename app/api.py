@@ -3,9 +3,16 @@
 from flask import Blueprint, current_app, request, jsonify
 from flask_login import current_user
 from app.models import db, Complaint, delete_complaint_record
-from app.ai_records import apply_analysis, persist_pending_multilabel, record_duplicate_suggestions
+from app.ai_records import (
+    apply_analysis,
+    persist_pending_multilabel,
+    persist_pending_ner,
+    record_duplicate_suggestions,
+)
+from app.ner_records import filtered_entities
 from app.offices import department_names
 from app.workflow import add_response, record_initial_status, record_status_change
+from ml.ner_detection import extract_entities
 from ml.prediction import analyze_complaint
 
 api_bp = Blueprint("api", __name__)
@@ -93,7 +100,96 @@ def api_analyze_text():
     result = analyze_complaint(text, include_emotion=False)
     public = dict(result)
     public.pop("emotion", None)
+    public["ner"] = extract_entities(text)
     return jsonify(public), 200
+
+
+@api_bp.route("/ner-preview", methods=["POST"])
+def api_ner_preview():
+    """Preview entities for the complaint form. This does not write to the database."""
+    blocked = _guard_account()
+    if blocked:
+        return blocked
+    data, error = _json_object()
+    if error:
+        return error
+    fields = {}
+    for name in ("title", "description", "location"):
+        value = data.get(name) or ""
+        if not isinstance(value, str):
+            return _error("Each complaint field must be text.", 400)
+        fields[name] = value
+    payload = {"fields": {}, "grouped_entities": {}, "entity_count": 0, "model_available": True}
+    grouped = {}
+    count = 0
+    available = True
+    version = ""
+    for name, text in fields.items():
+        result = extract_entities(text) if text.strip() else {
+            "entities": [],
+            "grouped_entities": {},
+            "entity_count": 0,
+            "model_available": True,
+            "needs_manual_review": False,
+            "model_version": "",
+            "inference_time": 0,
+            "source_text": text,
+        }
+        payload["fields"][name] = {
+            "text": text,
+            "entities": result.get("entities") or [],
+        }
+        available = available and bool(result.get("model_available", True))
+        version = result.get("model_version") or version
+        for entity in result.get("entities") or []:
+            grouped.setdefault(entity["label"], []).append(entity["text"])
+            count += 1
+    if not available:
+        # Keep preview and persistence atomic across all three source fields.
+        for field in payload["fields"].values():
+            field["entities"] = []
+    payload["grouped_entities"] = grouped if available else {}
+    payload["entity_count"] = count if available else 0
+    payload["model_available"] = available
+    payload["model_version"] = version
+    return jsonify(payload), 200
+
+
+@api_bp.route("/entities", methods=["GET"])
+def api_entities():
+    """Search saved entities. Staff stay inside their department."""
+    blocked = _guard_account()
+    if blocked:
+        return blocked
+    if current_user.role == "student":
+        return _error("Forbidden: Access denied", 403)
+    department = None
+    if current_user.is_staff:
+        department = current_user.department
+        if not department:
+            return jsonify({"count": 0, "entities": []}), 200
+    rows = [
+        row
+        for row in filtered_entities(request.args, department=department).limit(100).all()
+        if row.is_active and row.review_status != "rejected"
+    ]
+    return jsonify(
+        {
+            "count": len(rows),
+            "entities": [
+                {
+                    "complaint_id": row.complaint_id,
+                    "text": row.entity_text,
+                    "label": row.entity_label,
+                    "start": row.start_pos,
+                    "end": row.end_pos,
+                    "source_field": row.source_field,
+                    "review_status": row.review_status,
+                }
+                for row in rows
+            ],
+        }
+    ), 200
 
 
 @api_bp.route("/complaints", methods=["GET"])
@@ -195,6 +291,7 @@ def api_create_complaint():
         current_app.logger.exception("Complaint create failed")
         return _error("The complaint could not be saved.", 500)
     persist_pending_multilabel(complaint, analysis)
+    persist_pending_ner(complaint)
     record_duplicate_suggestions(complaint, source_text)
 
     return (

@@ -1,0 +1,101 @@
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0">AI Detected Information</h5>
+    </div>
+    <div class="card-body">
+        <p class="small text-muted">These entities were extracted by a trained Conditional Random Fields model. They may be incorrect and do not change routing.</p>
+        <div class="small mb-2"><strong>Analysis status:</strong> {{ ner.status if ner else 'not_analyzed' }}</div>
+        {% if ner and ner.fields %}
+            {% for field_name, field_text in ner.fields.items() %}
+                {% if field_text %}
+                <div class="mb-3">
+                    <div class="small text-muted text-uppercase mb-1">{{ field_name }}</div>
+                    <div class="p-2 bg-light rounded ner-highlight"
+                         data-ner-highlight
+                         data-ner-text="{{ field_text }}"
+                         data-ner-entities="{{ (ner.field_entities.get(field_name, []) if ner.field_entities else []) | tojson | forceescape }}"></div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        <div class="ner-card-grid mb-3">
+            {% if ner and ner.entity_count %}
+                {% for label, values in ner.grouped_entities.items() %}
+                    {% if values %}
+                    <div class="ner-card">
+                        <div class="small text-muted">{{ label.replace('_', ' ') }}</div>
+                        <div class="fw-semibold">{{ values | join(', ') }}</div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="small text-muted">No saved entities yet.</div>
+            {% endif %}
+        </div>
+        <div class="ner-legend small">
+            <span class="ner-mark ner-building">Building</span>
+            <span class="ner-mark ner-room">Room</span>
+            <span class="ner-mark ner-equipment">Equipment</span>
+            <span class="ner-mark ner-course">Course</span>
+            <span class="ner-mark ner-course-code">Course Code</span>
+            <span class="ner-mark ner-date">Date</span>
+            <span class="ner-mark ner-time">Time</span>
+            <span class="ner-mark ner-location">Location</span>
+        </div>
+        {% if allow_ner_review %}
+        <hr>
+        {% for entity in ner.entities %}
+        <div class="border rounded p-2 mb-2">
+            <div class="small"><strong>{{ entity.label }}</strong> · {{ entity.text }} · {{ entity.source_field }} [{{ entity.start }}:{{ entity.end }}] · {{ entity.review_status }}</div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <form method="POST" action="{{ url_for('admin.review_complaint_entity', complaint_id=complaint.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="entity_id" value="{{ entity.id }}">
+                    <input type="hidden" name="action" value="confirm">
+                    <button class="btn btn-sm btn-outline-success" type="submit">Confirm Entity</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.review_complaint_entity', complaint_id=complaint.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="entity_id" value="{{ entity.id }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Reject Entity</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.review_complaint_entity', complaint_id=complaint.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="entity_id" value="{{ entity.id }}">
+                    <input type="hidden" name="action" value="restore">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Restore Original Prediction</button>
+                </form>
+            </div>
+            <form method="POST" action="{{ url_for('admin.review_complaint_entity', complaint_id=complaint.id) }}" class="row g-2 mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="entity_id" value="{{ entity.id }}">
+                <input type="hidden" name="action" value="correct">
+                <div class="col-md-3"><input class="form-control form-control-sm" name="label" value="{{ entity.label }}"></div>
+                <div class="col-md-3"><input class="form-control form-control-sm" name="source_field" value="{{ entity.source_field }}"></div>
+                <div class="col-md-2"><input class="form-control form-control-sm" name="start" value="{{ entity.start }}"></div>
+                <div class="col-md-2"><input class="form-control form-control-sm" name="end" value="{{ entity.end }}"></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100" type="submit">Correct Entity</button></div>
+            </form>
+        </div>
+        {% endfor %}
+        <form method="POST" action="{{ url_for('admin.review_complaint_entity', complaint_id=complaint.id) }}" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-3"><input class="form-control form-control-sm" name="label" placeholder="ROOM"></div>
+            <div class="col-md-3"><input class="form-control form-control-sm" name="source_field" value="description"></div>
+            <div class="col-md-2"><input class="form-control form-control-sm" name="start" placeholder="Start"></div>
+            <div class="col-md-2"><input class="form-control form-control-sm" name="end" placeholder="End"></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add Missing Entity</button></div>
+        </form>
+        {% if ner.history %}
+        <div class="mt-3">
+            <div class="fw-semibold small mb-1">Review history</div>
+            {% for event in ner.history %}
+            <div class="small text-muted">{{ event.action }} · {{ event.previous_text or '' }} → {{ event.new_text or '' }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,72 @@
+{
+  "model_version": "svm-tfidf-smart-reply-v1",
+  "algorithm": "Calibrated Linear SVM with TF-IDF",
+  "model_name": "Linear Support Vector Machine",
+  "training_date": "2026-12-27T17:20:24Z",
+  "dataset_size": 8146,
+  "dataset_statistics": {
+    "examples": 8146,
+    "unique_texts": 8146,
+    "groups": 452,
+    "splits": {
+      "train": 5425,
+      "test": 1294,
+      "validation": 1427
+    },
+    "languages": {
+      "english": 3319,
+      "roman": 2914,
+      "mixed": 1913
+    },
+    "intent_distribution": {
+      "Request Payment Reference": 611,
+      "Request Attendance Details": 507,
+      "Request Course Information": 602,
+      "Request Examination Details": 614,
+      "Request Technical Error Details": 614,
+      "Request Device Information": 616,
+      "Request Classroom Location": 798,
+      "Request Registration Details": 508,
+      "Request Supporting Documents": 610,
+      "Request Additional Information": 899,
+      "Acknowledge Complaint": 576,
+      "Urgent Human Review": 612,
+      "Multiple Issues Review": 579
+    }
+  },
+  "intent_order": [
+    "Acknowledge Complaint",
+    "Multiple Issues Review",
+    "Request Additional Information",
+    "Request Attendance Details",
+    "Request Classroom Location",
+    "Request Course Information",
+    "Request Device Information",
+    "Request Examination Details",
+    "Request Payment Reference",
+    "Request Registration Details",
+    "Request Supporting Documents",
+    "Request Technical Error Details",
+    "Urgent Human Review"
+  ],
+  "selected_threshold": 0.55,
+  "random_state": 42,
+  "preprocessing": {
+    "function": "smart_reply_preprocess",
+    "keeps_negations": true,
+    "word_ngrams": [
+      1,
+      2
+    ],
+    "char_ngrams": [
+      3,
+      5
+    ],
+    "fit_on": "train_only"
+  },
+  "calibration": {
+    "method": "sigmoid",
+    "cv": "GroupKFold(n_splits=3) on training groups only"
+  },
+  "note": "This model recommends a response intent and a reviewed template. It is not a generative AI system and it does not send replies."
+}

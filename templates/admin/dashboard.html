@@ -22,6 +22,23 @@
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
+            <h6 class="fw-bold mb-1">AI Entity Extraction</h6>
+            {% if ner.empty %}
+            <p class="text-muted small mb-0">No complaints have entity results yet. Existing rows stay not analyzed until an administrator starts analysis.</p>
+            {% else %}
+            <p class="text-muted small mb-0">
+                {{ ner.analyzed }} analyzed.
+                {{ ner.entities }} extracted entities.
+                {{ ner.awaiting }} awaiting analysis.
+            </p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('admin.entities') }}" class="btn btn-outline-primary btn-sm">Open AI Entity Extraction</a>
+    </div>
+</div>
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
             <h6 class="fw-bold mb-1">Multi-Category Analysis</h6>
             {% if multilabel.empty %}
             <p class="text-muted small mb-0">No complaints have multi-category results yet. Existing rows stay not analyzed until an administrator starts analysis.</p>

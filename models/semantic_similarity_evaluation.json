@@ -1,0 +1,74 @@
+{
+  "dataset": "semantic_similarity_evaluation.csv",
+  "dataset_note": "The evaluation file is synthetic. These scores describe that file and still need real-world validation.",
+  "rows": 201,
+  "validation_rows": 98,
+  "test_rows": 103,
+  "split_note": "Thresholds were tuned on validation pairs only. Test sentences do not overlap validation sentences.",
+  "score_note": "Similarity scores are cosine measurements, not calibrated probabilities.",
+  "selected_thresholds": {
+    "tfidf": 0.25,
+    "sentence_bert": 0.68
+  },
+  "tfidf": {
+    "model_version": "tfidf-category-vectorizer",
+    "validation_threshold": 0.25,
+    "validation_f1": 0.7027,
+    "held_out": {
+      "precision": 0.6406,
+      "recall": 0.7885,
+      "f1": 0.7069,
+      "accuracy": 0.6699,
+      "confusion_matrix": {
+        "labels": [
+          "not_duplicate",
+          "duplicate"
+        ],
+        "matrix": [
+          [
+            28,
+            23
+          ],
+          [
+            11,
+            41
+          ]
+        ]
+      }
+    },
+    "average_inference_time_seconds": 0.0035,
+    "validation_average_inference_time_seconds": 0.0617
+  },
+  "sentence_bert": {
+    "available": true,
+    "error": "",
+    "model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_version": "sbert-paraphrase-multilingual-minilm-l12-v2",
+    "validation_threshold": 0.68,
+    "validation_f1": 0.7955,
+    "held_out": {
+      "precision": 0.8868,
+      "recall": 0.9038,
+      "f1": 0.8952,
+      "accuracy": 0.8932,
+      "confusion_matrix": {
+        "labels": [
+          "not_duplicate",
+          "duplicate"
+        ],
+        "matrix": [
+          [
+            45,
+            6
+          ],
+          [
+            5,
+            47
+          ]
+        ]
+      }
+    },
+    "average_inference_time_seconds": 0.0497,
+    "validation_average_inference_time_seconds": 0.0666
+  }
+}

@@ -84,6 +84,212 @@ function initCategoryChart(canvasId, categoryData) {
     });
 }
 
+function initSpamChart(canvasId, spamData) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !spamData) return;
+
+    const labels = ['Genuine', 'Spam', 'Meaningless', 'Irrelevant'];
+    const counts = labels.map((label) => spamData[label] || 0);
+
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: counts,
+                backgroundColor: [CHART_COLORS.success, CHART_COLORS.danger, CHART_COLORS.warning, CHART_COLORS.neutral],
+                borderWidth: 2,
+                borderColor: chartSurface
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: chartInk, usePointStyle: onDashboard, boxWidth: 10 } }
+            },
+            cutout: '65%'
+        }
+    });
+}
+
+function initDuplicateChart(canvasId, duplicateData) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !duplicateData) return;
+
+    const labels = ['Pending', 'Confirmed', 'Dismissed'];
+    const counts = labels.map((label) => duplicateData[label] || 0);
+
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: counts,
+                backgroundColor: [CHART_COLORS.warning, CHART_COLORS.success, CHART_COLORS.neutral],
+                borderWidth: 2,
+                borderColor: chartSurface
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: chartInk, usePointStyle: onDashboard, boxWidth: 10 } }
+            },
+            cutout: '65%'
+        }
+    });
+}
+
+function initElbowChart(canvasId, rows, elbowK) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !rows || !rows.length) return;
+    const labels = rows.map((row) => row.k);
+    const values = rows.map((row) => row.inertia);
+    const pointColors = labels.map((k) => (elbowK && k === elbowK ? CHART_COLORS.danger : CHART_COLORS.info));
+    new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Inertia (WCSS)',
+                data: values,
+                borderColor: CHART_COLORS.info,
+                backgroundColor: pointColors,
+                pointRadius: 5,
+                tension: 0.2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { title: { display: true, text: 'Number of Clusters (K)' } },
+                y: { title: { display: true, text: 'Inertia (WCSS)' }, beginAtZero: true }
+            }
+        }
+    });
+}
+
+function initSilhouetteChart(canvasId, rows, selectedK) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !rows || !rows.length) return;
+    new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: rows.map((row) => row.k),
+            datasets: [{
+                label: 'Silhouette score',
+                data: rows.map((row) => row.score),
+                borderColor: CHART_COLORS.success,
+                backgroundColor: rows.map((row) => (selectedK && row.k === selectedK ? CHART_COLORS.warning : CHART_COLORS.success)),
+                pointRadius: 5,
+                tension: 0.2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { title: { display: true, text: 'Number of Clusters (K)' } },
+                y: { title: { display: true, text: 'Silhouette score' } }
+            }
+        }
+    });
+}
+
+function initClusterDoughnut(canvasId, distribution) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !distribution) return;
+    const labels = Object.keys(distribution);
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: Object.values(distribution),
+                backgroundColor: CHART_COLORS.palette.slice(0, labels.length),
+                borderWidth: 2,
+                borderColor: chartSurface
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+function initClusterBar(canvasId, distribution) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !distribution) return;
+    const labels = Object.keys(distribution);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Complaints',
+                data: Object.values(distribution),
+                backgroundColor: CHART_COLORS.palette.slice(0, labels.length),
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+}
+
+function initClusterScatter(canvasId, points, centroids) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const groups = {};
+    (points || []).forEach((point) => {
+        const key = point.cluster;
+        if (!groups[key]) groups[key] = { label: point.name || ('Cluster ' + (key + 1)), data: [] };
+        groups[key].data.push({ x: point.x, y: point.y, title: point.title, id: point.id });
+    });
+    const datasets = Object.keys(groups).map((key, index) => ({
+        label: groups[key].label,
+        data: groups[key].data,
+        backgroundColor: CHART_COLORS.palette[index % CHART_COLORS.palette.length]
+    }));
+    datasets.push({
+        label: 'Centroids',
+        data: (centroids || []).map((point) => ({ x: point.x, y: point.y })),
+        backgroundColor: '#111827',
+        pointStyle: 'rectRot',
+        pointRadius: 7
+    });
+    new Chart(canvas, {
+        type: 'scatter',
+        data: { datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label(context) {
+                            const raw = context.raw || {};
+                            if (raw.title) return `#${raw.id} ${raw.title}`;
+                            return context.dataset.label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
 function initSentimentChart(canvasId, sentimentData) {
     const canvas = document.getElementById(canvasId);
     if (!canvas || !sentimentData) return;
@@ -189,6 +395,112 @@ function initStatusChart(canvasId, statusData) {
                     ticks: { precision: 0 }
                 }
             }
+        }
+    });
+}
+
+function initEmotionDoughnut(canvasId, distribution) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !distribution) return;
+    const labels = Object.keys(distribution);
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: Object.values(distribution),
+                backgroundColor: CHART_COLORS.palette.slice(0, Math.max(labels.length, 1)),
+                borderWidth: 2,
+                borderColor: chartSurface
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+
+function initEmotionBar(canvasId, distribution) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !distribution) return;
+    const labels = Object.keys(distribution);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Complaints',
+                data: Object.values(distribution),
+                backgroundColor: CHART_COLORS.palette.slice(0, Math.max(labels.length, 1)),
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+}
+
+function initEmotionTrend(canvasId, monthly) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !monthly) return;
+    const datasets = Object.keys(monthly.series || {}).map((label, index) => ({
+        label: label,
+        data: monthly.series[label],
+        borderColor: CHART_COLORS.palette[index % CHART_COLORS.palette.length],
+        tension: 0.2
+    }));
+    new Chart(canvas, {
+        type: 'line',
+        data: { labels: monthly.labels || [], datasets: datasets },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+}
+
+function initMultilabelMetrics(canvasId, metrics) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !metrics || !metrics.labels) return;
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: metrics.labels,
+            datasets: [
+                { label: 'Precision', data: metrics.precision || [], backgroundColor: CHART_COLORS.palette[0] },
+                { label: 'Recall', data: metrics.recall || [], backgroundColor: CHART_COLORS.palette[1] },
+                { label: 'F1', data: metrics.f1 || [], backgroundColor: CHART_COLORS.palette[2] }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 1 } }
+        }
+    });
+}
+
+function initEmotionGrouped(canvasId, grouped) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !grouped) return;
+    const groups = Object.keys(grouped);
+    const emotions = [];
+    groups.forEach((group) => {
+        Object.keys(grouped[group] || {}).forEach((emotion) => {
+            if (!emotions.includes(emotion)) emotions.push(emotion);
+        });
+    });
+    const datasets = emotions.map((emotion, index) => ({
+        label: emotion,
+        data: groups.map((group) => (grouped[group] && grouped[group][emotion]) || 0),
+        backgroundColor: CHART_COLORS.palette[index % CHART_COLORS.palette.length]
+    }));
+    new Chart(canvas, {
+        type: 'bar',
+        data: { labels: groups, datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
         }
     });
 }

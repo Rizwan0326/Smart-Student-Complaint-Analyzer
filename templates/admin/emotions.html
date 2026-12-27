@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Emotion Analysis - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Emotion Analysis</h2>
+        <p class="text-muted small mb-0">DistilBERT predicts emotions in complaint wording. These scores are uncertain text predictions, not facts about a student.</p>
+    </div>
+    <form method="POST" action="{{ url_for('admin.analyze_emotions_route') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-primary" type="submit" {% if running %}disabled{% endif %}>Analyze existing complaints</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Analyzed</span><h3 class="fw-bold mb-0">{{ summary.analyzed }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Most frequent</span><h3 class="fw-bold mb-0 fs-6">{{ summary.most_frequent or '—' }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Neutral</span><h3 class="fw-bold mb-0">{{ summary.neutral }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Multi-emotion</span><h3 class="fw-bold mb-0">{{ summary.multi }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Uncertain</span><h3 class="fw-bold mb-0">{{ summary.uncertain }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Awaiting analysis</span><h3 class="fw-bold mb-0">{{ summary.awaiting }}</h3></div></div>
+</div>
+
+<p class="small text-muted">{{ summary.unsupported }} complaints had unsupported or unidentified language.
+    {{ summary.unavailable }} could not be scored because the model was unavailable.
+    Analyzed includes uncertain results. Charts count assigned labels only.
+    A complaint can contribute to more than one emotion in the frequency chart.</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Primary emotion distribution</div><div class="card-body"><div style="height:260px;"><canvas id="emotionDoughnut"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Emotion frequency</div><div class="card-body"><div style="height:260px;"><canvas id="emotionBar"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Model score distribution</div><div class="card-body"><div style="height:260px;"><canvas id="emotionScoreBar"></canvas></div></div></div></div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Monthly emotion trends</div>
+            <div class="card-body">
+                {% if charts.monthly.enough_history %}
+                <div style="height:260px;"><canvas id="emotionTrend"></canvas></div>
+                {% else %}
+                <p class="text-muted mb-0">There is not enough historical data to show a monthly trend.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Sentiment versus emotion</div><div class="card-body"><div style="height:260px;"><canvas id="emotionSentiment"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Department-wise emotion distribution</div><div class="card-body"><div style="height:260px;"><canvas id="emotionDepartment"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Category-wise emotion distribution</div><div class="card-body"><div style="height:260px;"><canvas id="emotionCategory"></canvas></div></div></div></div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Complaint analysis</div>
+    <div class="card-body">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-3"><input class="form-control form-control-sm" name="search" value="{{ table.search }}" placeholder="Search complaints"></div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="emotion">
+                    <option value="">All emotions</option>
+                    {% for label in labels %}
+                    <option value="{{ label }}" {% if table.emotion == label %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="department">
+                    <option value="">All departments</option>
+                    {% for name in departments %}
+                    <option value="{{ name }}" {% if table.department == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="category">
+                    <option value="">All categories</option>
+                    {% for name in categories %}
+                    <option value="{{ name }}" {% if table.category == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="status">
+                    <option value="">All statuses</option>
+                    {% for value in ['analyzed', 'neutral', 'uncertain', 'unsupported_language', 'model_unavailable', 'not_analyzed'] %}
+                    <option value="{{ value }}" {% if table.status == value %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1"><input class="form-control form-control-sm" type="date" name="day" value="{{ table.day }}"></div>
+            <div class="col-md-12"><button class="btn btn-sm btn-primary" type="submit">Apply filters</button></div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th><th>Title</th><th>Category</th><th>Department</th><th>Sentiment</th>
+                        <th>Primary emotion</th><th>Secondary</th><th>Score</th><th>Priority</th><th>Analyzed</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in table.rows %}
+                    <tr>
+                        <td>#{{ row.complaint.id }}</td>
+                        <td>{{ row.complaint.title }}</td>
+                        <td>{{ row.complaint.category }}</td>
+                        <td>{{ row.complaint.department }}</td>
+                        <td>{{ row.complaint.sentiment }}</td>
+                        <td>{{ row.emotion.primary_emotion or row.emotion.status }}</td>
+                        <td>{% for item in row.emotion.secondary_emotions %}{{ item.label }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
+                        <td>{% if row.emotion.emotion_score is not none %}{{ '%.3f'|format(row.emotion.emotion_score) }}{% else %}—{% endif %}</td>
+                        <td>{{ row.complaint.priority }}</td>
+                        <td>{{ row.emotion.analyzed_at.strftime('%Y-%m-%d') if row.emotion.analyzed_at else '—' }}</td>
+                        <td><a href="{{ url_for('admin.complaint_detail', complaint_id=row.complaint.id) }}" class="btn btn-sm btn-outline-primary">View complaint</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="11" class="text-center text-muted py-4">No complaints matched these filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if table.pages > 1 %}
+        <div class="d-flex gap-2 mt-3">
+            {% for number in range(1, table.pages + 1) %}
+            <a class="btn btn-sm {% if number == table.page %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{{ url_for('admin.emotions', page=number, search=table.search, emotion=table.emotion, department=table.department, category=table.category, status=table.status, day=table.day) }}">{{ number }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Model information</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Model name:</strong> {{ model.model_name }}</div>
+            <div class="col-md-4"><strong>Architecture:</strong> {{ model.architecture }}</div>
+            <div class="col-md-4"><strong>Supported labels:</strong> {{ model.label_count }}</div>
+            <div class="col-md-4"><strong>Availability:</strong> {{ 'Available' if model.available else 'Unavailable' }}</div>
+            <div class="col-md-4"><strong>Threshold:</strong> {{ model.threshold }}</div>
+            <div class="col-md-4"><strong>Model version:</strong> {{ model.model_version }}</div>
+            <div class="col-md-4"><strong>Local inference:</strong> CPU, no external API</div>
+            <div class="col-md-4"><strong>Average inference time:</strong> {% if model.average_inference_time is not none %}{{ model.average_inference_time }} seconds{% else %}Not measured yet{% endif %}</div>
+        </div>
+        {% if model.evaluation %}
+        <h3 class="fs-6 mt-3">Evaluation on synthetic complaints</h3>
+        <p class="small text-muted">{{ model.evaluation.evaluation_backend or 'Local PyTorch evaluation' }} ·
+            {{ model.evaluation.test_examples }} held-out examples · threshold {{ model.evaluation.selected_threshold }}</p>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Test set</th><th>Examples</th><th>Micro F1</th><th>Macro F1</th><th>Prediction coverage</th></tr></thead>
+                <tbody>
+                {% for group, values in [('All languages', model.evaluation.test), ('English', model.evaluation.english_test)] %}
+                    {% if values %}
+                    <tr><th scope="row">{{ group }}</th><td>{{ values.examples }}</td><td>{{ values.micro_f1 }}</td><td>{{ values.macro_f1 }}</td><td>{{ '%.2f'|format(values.prediction_coverage * 100) }}%</td></tr>
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted">Coverage shows the share of examples that received at least one label.
+            Overall scores include unanswered examples, including unsupported languages.</p>
+        {% else %}
+        <p class="small text-muted mt-3 mb-1">Saved evaluation metrics are not available yet.</p>
+        {% endif %}
+        <p class="small text-muted mb-0">This model supports English. The language check skips detected Roman Urdu and mixed text.
+            Scores describe wording and may be incorrect. {{ model.neutral_policy }}</p>
+        {% if not model.available %}
+        <p class="small text-warning mt-2 mb-0">{{ model.error }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const charts = {{ charts | tojson }};
+    initEmotionDoughnut('emotionDoughnut', charts.primary || {});
+    initEmotionBar('emotionBar', charts.frequency || {});
+    initEmotionBar('emotionScoreBar', charts.scores || {});
+    if (charts.monthly && charts.monthly.enough_history) {
+        initEmotionTrend('emotionTrend', charts.monthly);
+    }
+    initEmotionGrouped('emotionSentiment', charts.sentiment_vs || {});
+    initEmotionGrouped('emotionDepartment', charts.department || {});
+    initEmotionGrouped('emotionCategory', charts.category || {});
+});
+</script>
+{% endblock %}

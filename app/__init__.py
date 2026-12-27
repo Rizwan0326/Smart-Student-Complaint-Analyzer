@@ -139,6 +139,11 @@ def create_app(config_name=None):
                 ensure_approval_column()
                 ensure_user_columns()
                 ensure_ai_columns()
+                ensure_spam_columns()
+                ensure_semantic_schema()
+                ensure_clustering_schema()
+                ensure_emotion_columns()
+                ensure_multilabel_schema()
                 from app.offices import ensure_departments
 
                 ensure_departments()
@@ -252,6 +257,177 @@ def ensure_user_columns():
         db.session.execute(text(statement))
     if pending_sql:
         db.session.commit()
+
+
+def ensure_spam_columns():
+    """Add spam-detection columns. Existing complaints stay not analyzed."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(db.engine)
+    if "complaints" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("complaints")}
+    additions = {
+        "spam_label": "VARCHAR(30)",
+        "spam_confidence": "FLOAT",
+        "spam_reason": "TEXT",
+        "needs_spam_review": "BOOLEAN",
+        "spam_model_version": "VARCHAR(80)",
+        "spam_original_label": "VARCHAR(30)",
+        "spam_original_confidence": "FLOAT",
+    }
+    pending_sql = [
+        f"ALTER TABLE complaints ADD COLUMN {name} {_sql_type(kind)}"
+        for name, kind in additions.items()
+        if name not in columns
+    ]
+    for statement in pending_sql:
+        db.session.execute(text(statement))
+    db.session.execute(
+        text(
+            "UPDATE complaints SET spam_label = 'not_analyzed' "
+            "WHERE spam_label IS NULL OR spam_label = ''"
+        )
+    )
+    db.session.execute(
+        text(
+            "UPDATE complaints SET needs_spam_review = FALSE "
+            "WHERE needs_spam_review IS NULL"
+        )
+    )
+    db.session.commit()
+
+
+def ensure_semantic_schema():
+    """Add duplicate-review columns. Existing suggestion rows stay in place."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(db.engine)
+    tables = set(inspector.get_table_names())
+    if "complaint_duplicates" in tables:
+        columns = {column["name"] for column in inspector.get_columns("complaint_duplicates")}
+        additions = {
+            "detection_method": "VARCHAR(40)",
+            "model_version": "VARCHAR(80)",
+            "review_status": "VARCHAR(30)",
+        }
+        pending_sql = [
+            f"ALTER TABLE complaint_duplicates ADD COLUMN {name} {_sql_type(kind)}"
+            for name, kind in additions.items()
+            if name not in columns
+        ]
+        for statement in pending_sql:
+            db.session.execute(text(statement))
+        db.session.execute(
+            text(
+                "UPDATE complaint_duplicates SET review_status = 'pending' "
+                "WHERE review_status IS NULL OR review_status = ''"
+            )
+        )
+        db.session.commit()
+
+
+def ensure_emotion_columns():
+    """Add emotion-analysis columns. Existing complaints stay not analyzed."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(db.engine)
+    if "complaints" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("complaints")}
+    additions = {
+        "primary_emotion": "VARCHAR(40)",
+        "emotion_score": "FLOAT",
+        "emotion_scores_json": "TEXT",
+        "emotion_analysis_status": "VARCHAR(40)",
+        "emotion_model_name": "VARCHAR(160)",
+        "emotion_model_version": "VARCHAR(80)",
+        "emotion_analyzed_at": "DATETIME",
+        "emotion_needs_review": "BOOLEAN",
+        "emotion_original_primary": "VARCHAR(40)",
+        "emotion_original_score": "FLOAT",
+        "emotion_original_scores_json": "TEXT",
+        "emotion_original_status": "VARCHAR(40)",
+    }
+    pending_sql = [
+        f"ALTER TABLE complaints ADD COLUMN {name} {_sql_type(kind)}"
+        for name, kind in additions.items()
+        if name not in columns
+    ]
+    for statement in pending_sql:
+        db.session.execute(text(statement))
+    db.session.execute(
+        text(
+            "UPDATE complaints SET emotion_analysis_status = 'not_analyzed' "
+            "WHERE emotion_analysis_status IS NULL OR emotion_analysis_status = ''"
+        )
+    )
+    db.session.execute(
+        text(
+            "UPDATE complaints SET emotion_needs_review = FALSE "
+            "WHERE emotion_needs_review IS NULL"
+        )
+    )
+    db.session.commit()
+
+
+def ensure_multilabel_schema():
+    """Add multi-label columns and tables. Existing complaints stay not analyzed."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(db.engine)
+    tables = set(inspector.get_table_names())
+    if "complaints" in tables:
+        columns = {column["name"] for column in inspector.get_columns("complaints")}
+        additions = {
+            "multilabel_analysis_status": "VARCHAR(40)",
+            "multilabel_model_version": "VARCHAR(80)",
+            "multilabel_analyzed_at": "DATETIME",
+            "multilabel_needs_review": "BOOLEAN",
+            "multilabel_original_json": "TEXT",
+            "multilabel_detected_count": "INTEGER",
+        }
+        pending_sql = [
+            f"ALTER TABLE complaints ADD COLUMN {name} {_sql_type(kind)}"
+            for name, kind in additions.items()
+            if name not in columns
+        ]
+        for statement in pending_sql:
+            db.session.execute(text(statement))
+        db.session.execute(
+            text(
+                "UPDATE complaints SET multilabel_analysis_status = 'not_analyzed' "
+                "WHERE multilabel_analysis_status IS NULL OR multilabel_analysis_status = ''"
+            )
+        )
+        db.session.execute(
+            text(
+                "UPDATE complaints SET multilabel_needs_review = FALSE "
+                "WHERE multilabel_needs_review IS NULL"
+            )
+        )
+        db.session.commit()
+    needed = {
+        "complaint_category_predictions",
+        "complaint_category_review_events",
+    }
+    if needed - tables:
+        db.create_all()
+
+
+def ensure_clustering_schema():
+    """Create clustering tables when they are missing. Existing rows stay in place."""
+    from sqlalchemy import inspect
+
+    inspector = inspect(db.engine)
+    tables = set(inspector.get_table_names())
+    needed = {
+        "clustering_runs",
+        "complaint_clusters",
+        "complaint_cluster_assignments",
+    }
+    if needed - tables:
+        db.create_all()
 
 
 def ensure_demo_staff():

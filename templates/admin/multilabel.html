@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Multi-Category Analysis - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Multi-Category Analysis</h2>
+        <p class="text-muted small mb-0">One-vs-Rest Logistic Regression scores each official category independently. The stored primary category still comes from Naive Bayes.</p>
+    </div>
+    <form method="POST" action="{{ url_for('admin.analyze_multilabel_route') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-primary" type="submit" {% if running %}disabled{% endif %}>Analyze existing complaints</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Analyzed</span><h3 class="fw-bold mb-0">{{ summary.analyzed }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Single category</span><h3 class="fw-bold mb-0">{{ summary.single }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Multi-category</span><h3 class="fw-bold mb-0">{{ summary.multi }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Uncertain</span><h3 class="fw-bold mb-0">{{ summary.uncertain }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Awaiting review</span><h3 class="fw-bold mb-0">{{ summary.review }}</h3></div></div>
+    <div class="col-sm-6 col-lg-2"><div class="card stat-card p-3 h-100"><span class="text-muted small text-uppercase">Average categories</span><h3 class="fw-bold mb-0">{{ summary.average_categories }}</h3></div></div>
+</div>
+
+<p class="small text-muted">{{ summary.awaiting }} complaints are awaiting analysis.
+    {{ summary.unavailable }} could not be scored because the model was unavailable.
+    Category frequency totals can exceed the number of complaints because one complaint may contribute to more than one category.</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Single vs multiple categories</div><div class="card-body"><div style="height:260px;"><canvas id="multilabelDoughnut"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Category frequency</div><div class="card-body"><div style="height:260px;"><canvas id="multilabelBar"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Most common combinations</div><div class="card-body"><div style="height:260px;"><canvas id="multilabelCombos"></canvas></div></div></div></div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Monthly multi-category trends</div>
+            <div class="card-body">
+                {% if charts.monthly.enough_history %}
+                <div style="height:260px;"><canvas id="multilabelTrend"></canvas></div>
+                {% else %}
+                <p class="text-muted mb-0">There is not enough historical data to show a monthly trend.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Model score distribution</div><div class="card-body"><div style="height:260px;"><canvas id="multilabelScores"></canvas></div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">Per-category precision, recall and F1</div><div class="card-body"><div style="height:260px;"><canvas id="multilabelMetrics"></canvas></div></div></div></div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Category co-occurrence matrix</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            {% for name in categories %}
+                            <th class="small">{{ name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for left in categories %}
+                        <tr>
+                            <th class="small">{{ left }}</th>
+                            {% for right in categories %}
+                            <td>{{ charts.cooccurrence[left][right] if charts.cooccurrence and charts.cooccurrence[left] else 0 }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="small text-muted mt-2 mb-0">A cell counts analyzed complaints that currently include both categories. Diagonal cells are category frequencies.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Complaint analysis</div>
+    <div class="card-body">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-3"><input class="form-control form-control-sm" name="search" value="{{ table.search }}" placeholder="Search complaints"></div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="category">
+                    <option value="">All categories</option>
+                    {% for name in categories %}
+                    <option value="{{ name }}" {% if table.category == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="department">
+                    <option value="">All departments</option>
+                    {% for name in departments %}
+                    <option value="{{ name }}" {% if table.department == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="review">
+                    <option value="">All review states</option>
+                    {% for value in ['awaiting', 'pending', 'confirmed', 'rejected', 'added'] %}
+                    <option value="{{ value }}" {% if table.review == value %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="scope">
+                    <option value="">All analysis results</option>
+                    <option value="single" {% if table.scope == 'single' %}selected{% endif %}>Single category</option>
+                    <option value="multiple" {% if table.scope == 'multiple' %}selected{% endif %}>Multiple categories</option>
+                    <option value="uncertain" {% if table.scope == 'uncertain' %}selected{% endif %}>Uncertain</option>
+                    <option value="not_analyzed" {% if table.scope == 'not_analyzed' %}selected{% endif %}>Not analyzed</option>
+                    <option value="model_unavailable" {% if table.scope == 'model_unavailable' %}selected{% endif %}>Model unavailable</option>
+                </select>
+            </div>
+            <div class="col-md-1"><input class="form-control form-control-sm" type="date" name="day" value="{{ table.day }}"></div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="sort">
+                    <option value="id" {% if table.sort == 'id' %}selected{% endif %}>Sort by ID</option>
+                    <option value="title" {% if table.sort == 'title' %}selected{% endif %}>Sort by title</option>
+                    <option value="count" {% if table.sort == 'count' %}selected{% endif %}>Sort by category count</option>
+                    <option value="date" {% if table.sort == 'date' %}selected{% endif %}>Sort by date</option>
+                </select>
+            </div>
+            <div class="col-md-12"><button class="btn btn-sm btn-primary" type="submit">Apply filters</button></div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th><th>Title</th><th>Primary category</th><th>Additional</th>
+                        <th>Count</th><th>Priority</th><th>Department</th><th>Review</th><th>Submitted</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in table.rows %}
+                    <tr>
+                        <td>#{{ row.complaint.id }}</td>
+                        <td>{{ row.complaint.title }}</td>
+                        <td>{{ row.complaint.category }}</td>
+                        <td>{% for name in row.additional %}{{ name }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
+                        <td>{{ row.count }}</td>
+                        <td>{{ row.complaint.priority }}</td>
+                        <td>{{ row.complaint.department }}</td>
+                        <td>{{ row.review }}</td>
+                        <td>{{ row.complaint.created_at.strftime('%Y-%m-%d') if row.complaint.created_at else '—' }}</td>
+                        <td><a href="{{ url_for('admin.complaint_detail', complaint_id=row.complaint.id) }}" class="btn btn-sm btn-outline-primary">View complaint</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="10" class="text-center text-muted py-4">No complaints matched these filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if table.pages > 1 %}
+        <div class="d-flex gap-2 mt-3">
+            {% for number in range(1, table.pages + 1) %}
+            <a class="btn btn-sm {% if number == table.page %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{{ url_for('admin.multilabel', page=number, search=table.search, category=table.category, department=table.department, review=table.review, scope=table.scope, day=table.day, sort=table.sort) }}">{{ number }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Model information</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Algorithm:</strong> {{ model.algorithm }}</div>
+            <div class="col-md-4"><strong>Training dataset size:</strong> {{ model.dataset_size or 'Not available' }}</div>
+            <div class="col-md-4"><strong>Supported categories:</strong> {{ model.category_count }}</div>
+            <div class="col-md-4"><strong>Availability:</strong> {{ 'Available' if model.available else 'Unavailable' }}</div>
+            <div class="col-md-4"><strong>Model version:</strong> {{ model.model_version }}</div>
+            <div class="col-md-4"><strong>Average inference time:</strong> {% if model.average_inference_time is not none %}{{ model.average_inference_time }} seconds{% else %}Not measured yet{% endif %}</div>
+        </div>
+        {% if model.thresholds %}
+        <h3 class="fs-6 mt-3">Selected thresholds</h3>
+        <ul class="small mb-0">
+            {% for name, value in model.thresholds.items() %}
+            <li>{{ name }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if model.evaluation and model.evaluation.test %}
+        <h3 class="fs-6 mt-3">Held-out evaluation</h3>
+        <p class="small text-muted">These figures come from the saved synthetic test split. Training scores are not used as test accuracy.</p>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Split</th><th>Examples</th><th>Micro F1</th><th>Macro F1</th><th>Exact match</th></tr></thead>
+                <tbody>
+                    <tr><th>Held-out test</th><td>{{ model.evaluation.test.examples }}</td><td>{{ model.evaluation.test.micro_f1 }}</td><td>{{ model.evaluation.test.macro_f1 }}</td><td>{{ model.evaluation.test.exact_match }}</td></tr>
+                    {% if model.evaluation.english_test and model.evaluation.english_test.examples %}
+                    <tr><th>English test</th><td>{{ model.evaluation.english_test.examples }}</td><td>{{ model.evaluation.english_test.micro_f1 }}</td><td>{{ model.evaluation.english_test.macro_f1 }}</td><td>{{ model.evaluation.english_test.exact_match }}</td></tr>
+                    {% endif %}
+                    {% if model.evaluation.roman_urdu_test and model.evaluation.roman_urdu_test.examples %}
+                    <tr><th>Roman Urdu test</th><td>{{ model.evaluation.roman_urdu_test.examples }}</td><td>{{ model.evaluation.roman_urdu_test.micro_f1 }}</td><td>{{ model.evaluation.roman_urdu_test.macro_f1 }}</td><td>{{ model.evaluation.roman_urdu_test.exact_match }}</td></tr>
+                    {% endif %}
+                    {% if model.evaluation.mixed_test and model.evaluation.mixed_test.examples %}
+                    <tr><th>Mixed-language test</th><td>{{ model.evaluation.mixed_test.examples }}</td><td>{{ model.evaluation.mixed_test.micro_f1 }}</td><td>{{ model.evaluation.mixed_test.macro_f1 }}</td><td>{{ model.evaluation.mixed_test.exact_match }}</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="small text-muted mt-3 mb-1">Saved evaluation metrics are not available yet.</p>
+        {% endif %}
+        <p class="small text-muted mb-0">Known limitations: the training data is synthetic; scores are independent and may be incorrect; additional departments are suggestions for administrator review and do not grant staff access.</p>
+        {% if not model.available %}
+        <p class="small text-warning mt-2 mb-0">{{ model.error }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const charts = {{ charts | tojson }};
+    initEmotionDoughnut('multilabelDoughnut', charts.single_multi || {});
+    initEmotionBar('multilabelBar', charts.frequency || {});
+    initEmotionBar('multilabelCombos', charts.combinations || {});
+    initEmotionBar('multilabelScores', charts.scores || {});
+    if (charts.monthly && charts.monthly.enough_history) {
+        initEmotionTrend('multilabelTrend', charts.monthly);
+    }
+    initMultilabelMetrics('multilabelMetrics', charts.metrics || {});
+});
+</script>
+{% endblock %}

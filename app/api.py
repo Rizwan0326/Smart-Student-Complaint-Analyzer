@@ -3,7 +3,7 @@
 from flask import Blueprint, current_app, request, jsonify
 from flask_login import current_user
 from app.models import db, Complaint, delete_complaint_record
-from app.ai_records import apply_analysis, record_duplicate_suggestions
+from app.ai_records import apply_analysis, persist_pending_multilabel, record_duplicate_suggestions
 from app.offices import department_names
 from app.workflow import add_response, record_initial_status, record_status_change
 from ml.prediction import analyze_complaint
@@ -89,8 +89,11 @@ def api_analyze_text():
         return _error(message, 400)
     if len(text) < 5:
         return _error("Enter at least a few words to analyze.", 400)
-    result = analyze_complaint(text)
-    return jsonify(result), 200
+    # The public preview does not display private admin-only emotion scores.
+    result = analyze_complaint(text, include_emotion=False)
+    public = dict(result)
+    public.pop("emotion", None)
+    return jsonify(public), 200
 
 
 @api_bp.route("/complaints", methods=["GET"])
@@ -191,6 +194,7 @@ def api_create_complaint():
         db.session.rollback()
         current_app.logger.exception("Complaint create failed")
         return _error("The complaint could not be saved.", 500)
+    persist_pending_multilabel(complaint, analysis)
     record_duplicate_suggestions(complaint, source_text)
 
     return (

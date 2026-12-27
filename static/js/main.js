@@ -20,6 +20,10 @@ function applyBodyTheme(theme) {
 
 document.addEventListener('DOMContentLoaded', () => {
     applyBodyTheme(document.documentElement.getAttribute('data-body-theme') || 'navy');
+    const heroTitle = document.querySelector('.home-hero-title');
+    if (heroTitle) {
+        window.setTimeout(() => heroTitle.classList.add('is-animated'), 900);
+    }
     document.querySelectorAll('[data-theme-choice]').forEach((button) => {
         button.addEventListener('click', () => {
             applyBodyTheme(button.getAttribute('data-theme-choice'));

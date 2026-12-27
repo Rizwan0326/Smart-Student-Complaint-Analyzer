@@ -16,7 +16,15 @@ venv.bak/
 
 # Database
 instance/*.db
+instance/*.db.*
+instance/*.bak*
+instance/backups/
 *.sqlite3
+
+# Local Sentence-BERT downloads and embedding caches
+models/hf_cache/
+models/sentence_transformers/
+instance/embedding_cache/
 
 # ML Models (Optional to gitignore or track; we track generated models)
 # models/*.pkl

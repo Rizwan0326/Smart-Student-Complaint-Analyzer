@@ -170,6 +170,51 @@ class Complaint(db.Model):
     ai_model_version = db.Column(db.String(80), nullable=True)
     predicted_at = db.Column(db.DateTime, nullable=True)
 
+    # Spam detection. Older rows stay not_analyzed until they are scored.
+    spam_label = db.Column(db.String(30), nullable=True, default="not_analyzed")
+    spam_confidence = db.Column(db.Float, nullable=True)
+    spam_reason = db.Column(db.Text, nullable=True)
+    needs_spam_review = db.Column(db.Boolean, nullable=True, default=False)
+    spam_model_version = db.Column(db.String(80), nullable=True)
+    spam_original_label = db.Column(db.String(30), nullable=True)
+    spam_original_confidence = db.Column(db.Float, nullable=True)
+
+    # Emotion detection. Older rows stay not_analyzed until they are scored.
+    primary_emotion = db.Column(db.String(40), nullable=True)
+    emotion_score = db.Column(db.Float, nullable=True)
+    emotion_scores_json = db.Column(db.Text, nullable=True)
+    emotion_analysis_status = db.Column(db.String(40), nullable=True, default="not_analyzed")
+    emotion_model_name = db.Column(db.String(160), nullable=True)
+    emotion_model_version = db.Column(db.String(80), nullable=True)
+    emotion_analyzed_at = db.Column(db.DateTime, nullable=True)
+    emotion_needs_review = db.Column(db.Boolean, nullable=True, default=False)
+    emotion_original_primary = db.Column(db.String(40), nullable=True)
+    emotion_original_score = db.Column(db.Float, nullable=True)
+    emotion_original_scores_json = db.Column(db.Text, nullable=True)
+    emotion_original_status = db.Column(db.String(40), nullable=True)
+
+    # Multi-label category detection. Older rows stay not_analyzed until scored.
+    multilabel_analysis_status = db.Column(
+        db.String(40), nullable=True, default="not_analyzed"
+    )
+    multilabel_model_version = db.Column(db.String(80), nullable=True)
+    multilabel_analyzed_at = db.Column(db.DateTime, nullable=True)
+    multilabel_needs_review = db.Column(db.Boolean, nullable=True, default=False)
+    multilabel_original_json = db.Column(db.Text, nullable=True)
+    multilabel_detected_count = db.Column(db.Integer, nullable=True)
+
+    @property
+    def emotion_data(self) -> dict:
+        from app.emotion_records import emotion_payload
+
+        return emotion_payload(self)
+
+    @property
+    def multilabel_data(self) -> dict:
+        from app.multilabel_records import student_multilabel_payload
+
+        return student_multilabel_payload(self)
+
     @property
     def keywords_list(self) -> list:
         """Retrieve keywords as Python list."""
@@ -199,6 +244,7 @@ class Complaint(db.Model):
 
     def to_dict(self) -> dict:
         """Serialize complaint model to dictionary for REST API."""
+        multilabel = self.multilabel_data
         return {
             "id": self.id,
             "student_id": self.student_id,
@@ -226,6 +272,17 @@ class Complaint(db.Model):
             "ai_summary": self.ai_summary,
             "ai_explanation": self.explanation_data,
             "ai_model_version": self.ai_model_version,
+            "spam_label": self.spam_label or "not_analyzed",
+            "spam_confidence": self.spam_confidence,
+            "spam_reason": self.spam_reason,
+            "needs_spam_review": bool(self.needs_spam_review),
+            "spam_model_version": self.spam_model_version,
+            "spam_original_label": self.spam_original_label,
+            "spam_original_confidence": self.spam_original_confidence,
+            "applicable_categories": multilabel["applicable_categories"],
+            "additional_categories": multilabel["additional_categories"],
+            "suggested_departments": multilabel["suggested_departments"],
+            "multilabel_analysis_status": self.multilabel_analysis_status or "not_analyzed",
             "predicted_at": (
                 self.predicted_at.strftime("%Y-%m-%d %H:%M:%S")
                 if self.predicted_at
@@ -275,6 +332,24 @@ class Complaint(db.Model):
         backref="complaint",
         lazy=True,
     )
+    spam_reviews = db.relationship(
+        "SpamReviewEvent",
+        backref="complaint",
+        lazy=True,
+        order_by="SpamReviewEvent.created_at",
+    )
+    category_predictions = db.relationship(
+        "ComplaintCategoryPrediction",
+        backref="complaint",
+        lazy=True,
+        cascade="all, delete-orphan",
+    )
+    category_review_events = db.relationship(
+        "ComplaintCategoryReviewEvent",
+        backref="complaint",
+        lazy=True,
+        order_by="ComplaintCategoryReviewEvent.created_at",
+    )
 
 
 class ComplaintDuplicate(db.Model):
@@ -290,10 +365,51 @@ class ComplaintDuplicate(db.Model):
         db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
     )
     similarity = db.Column(db.Float, nullable=False)
+    detection_method = db.Column(db.String(40), nullable=True)
+    model_version = db.Column(db.String(80), nullable=True)
+    review_status = db.Column(db.String(30), nullable=True, default="pending")
     created_at = db.Column(db.DateTime, default=utc_now)
 
     complaint = db.relationship("Complaint", foreign_keys=[complaint_id])
     related = db.relationship("Complaint", foreign_keys=[related_complaint_id])
+
+
+class ComplaintEmbedding(db.Model):
+    """Cached complaint embedding. Regenerated when the text or model changes."""
+
+    __tablename__ = "complaint_embeddings"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    embedding = db.Column(db.Text, nullable=False)
+    model_name = db.Column(db.String(160), nullable=False)
+    model_version = db.Column(db.String(80), nullable=False, index=True)
+    text_fingerprint = db.Column(db.String(64), nullable=False)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
+
+
+class DuplicateReviewEvent(db.Model):
+    """Administrator decision on a duplicate suggestion. Complaints are not merged."""
+
+    __tablename__ = "duplicate_review_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    related_complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(40), nullable=False)
+    previous_status = db.Column(db.String(30), nullable=True)
+    new_status = db.Column(db.String(30), nullable=True)
+    note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User")
 
 
 class ComplaintResponse(db.Model):
@@ -329,6 +445,76 @@ class ComplaintStatusEvent(db.Model):
     actor = db.relationship("User")
 
 
+class SpamReviewEvent(db.Model):
+    """One administrator correction of a spam prediction. The model is not retrained."""
+
+    __tablename__ = "spam_review_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(40), nullable=False)
+    previous_label = db.Column(db.String(30), nullable=True)
+    new_label = db.Column(db.String(30), nullable=True)
+    note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User")
+
+
+class ComplaintCategoryPrediction(db.Model):
+    """One detected or administrator-added category for a complaint."""
+
+    __tablename__ = "complaint_category_predictions"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "complaint_id",
+            "category",
+            "model_version",
+            name="uq_complaint_category_model",
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    category = db.Column(db.String(80), nullable=False)
+    prediction_score = db.Column(db.Float, nullable=True)
+    selected_threshold = db.Column(db.Float, nullable=True)
+    suggested_department = db.Column(db.String(100), nullable=True)
+    model_version = db.Column(db.String(80), nullable=False, default="ovr-logreg-tfidf-v1")
+    review_status = db.Column(db.String(30), nullable=True, default="pending")
+    is_primary_prediction = db.Column(db.Boolean, nullable=True, default=False)
+    source = db.Column(db.String(20), nullable=True, default="model")
+    created_at = db.Column(db.DateTime, default=utc_now)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
+
+
+class ComplaintCategoryReviewEvent(db.Model):
+    """Administrator decision on a multi-label category suggestion."""
+
+    __tablename__ = "complaint_category_review_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(40), nullable=False)
+    category = db.Column(db.String(80), nullable=True)
+    previous_status = db.Column(db.String(30), nullable=True)
+    new_status = db.Column(db.String(30), nullable=True)
+    previous_primary = db.Column(db.String(80), nullable=True)
+    new_primary = db.Column(db.String(80), nullable=True)
+    note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    actor = db.relationship("User")
+
+
 class ComplaintCorrection(db.Model):
     """An admin category correction kept for a later retraining pass."""
 
@@ -342,6 +528,106 @@ class ComplaintCorrection(db.Model):
     corrected_category = db.Column(db.String(80), nullable=False)
     complaint_text = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=utc_now)
+
+
+class ClusteringRun(db.Model):
+    """One completed or failed clustering attempt. Previous runs stay stored."""
+
+    __tablename__ = "clustering_runs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    status = db.Column(db.String(20), nullable=False, default="running")
+    selected_k = db.Column(db.Integer, nullable=True)
+    selection_method = db.Column(db.String(30), nullable=True)
+    embedding_backend = db.Column(db.String(40), nullable=True)
+    embedding_model = db.Column(db.String(160), nullable=True)
+    model_version = db.Column(db.String(80), nullable=True)
+    complaint_count = db.Column(db.Integer, nullable=True)
+    excluded_count = db.Column(db.Integer, nullable=True)
+    silhouette = db.Column(db.Float, nullable=True)
+    davies_bouldin = db.Column(db.Float, nullable=True)
+    calinski_harabasz = db.Column(db.Float, nullable=True)
+    inertia = db.Column(db.Float, nullable=True)
+    iterations = db.Column(db.Integer, nullable=True)
+    execution_time = db.Column(db.Float, nullable=True)
+    elbow_k = db.Column(db.Integer, nullable=True)
+    warning = db.Column(db.Text, nullable=True)
+    explanation = db.Column(db.Text, nullable=True)
+    metrics_json = db.Column(db.Text, nullable=True)
+    error_message = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+    completed_at = db.Column(db.DateTime, nullable=True)
+
+    clusters = db.relationship("ComplaintCluster", backref="run", lazy=True)
+    assignments = db.relationship("ComplaintClusterAssignment", backref="run", lazy=True)
+
+    @property
+    def metrics(self) -> dict:
+        if not self.metrics_json:
+            return {}
+        try:
+            loaded = json.loads(self.metrics_json)
+        except Exception:
+            return {}
+        return loaded if isinstance(loaded, dict) else {}
+
+
+class ComplaintCluster(db.Model):
+    """One generated cluster inside a clustering run."""
+
+    __tablename__ = "complaint_clusters"
+
+    id = db.Column(db.Integer, primary_key=True)
+    run_id = db.Column(
+        db.Integer, db.ForeignKey("clustering_runs.id"), nullable=False, index=True
+    )
+    cluster_index = db.Column(db.Integer, nullable=False)
+    generated_name = db.Column(db.String(120), nullable=False)
+    custom_name = db.Column(db.String(120), nullable=True)
+    keywords = db.Column(db.Text, nullable=True)
+    centroid = db.Column(db.Text, nullable=True)
+    size = db.Column(db.Integer, nullable=False, default=0)
+    average_distance = db.Column(db.Float, nullable=True)
+    silhouette = db.Column(db.Float, nullable=True)
+    representative_ids = db.Column(db.Text, nullable=True)
+
+    @property
+    def display_name(self) -> str:
+        return (self.custom_name or self.generated_name or f"Cluster {self.cluster_index + 1}")
+
+    @property
+    def keyword_list(self) -> list:
+        if not self.keywords:
+            return []
+        try:
+            loaded = json.loads(self.keywords)
+        except Exception:
+            return []
+        return loaded if isinstance(loaded, list) else []
+
+
+class ComplaintClusterAssignment(db.Model):
+    """Assignment of one complaint to one cluster in a run."""
+
+    __tablename__ = "complaint_cluster_assignments"
+
+    id = db.Column(db.Integer, primary_key=True)
+    run_id = db.Column(
+        db.Integer, db.ForeignKey("clustering_runs.id"), nullable=False, index=True
+    )
+    cluster_id = db.Column(
+        db.Integer, db.ForeignKey("complaint_clusters.id"), nullable=False, index=True
+    )
+    complaint_id = db.Column(
+        db.Integer, db.ForeignKey("complaints.id"), nullable=False, index=True
+    )
+    distance = db.Column(db.Float, nullable=True)
+    silhouette = db.Column(db.Float, nullable=True)
+    pca_x = db.Column(db.Float, nullable=True)
+    pca_y = db.Column(db.Float, nullable=True)
+
+    complaint = db.relationship("Complaint")
+    cluster = db.relationship("ComplaintCluster")
 
 
 class DepartmentOffice(db.Model):
@@ -368,6 +654,15 @@ def delete_complaint_record(complaint):
             ComplaintDuplicate.related_complaint_id == complaint_id,
         )
     ).delete(synchronize_session=False)
+    ComplaintEmbedding.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    DuplicateReviewEvent.query.filter(
+        db.or_(
+            DuplicateReviewEvent.complaint_id == complaint_id,
+            DuplicateReviewEvent.related_complaint_id == complaint_id,
+        )
+    ).delete(synchronize_session=False)
     ComplaintResponse.query.filter_by(complaint_id=complaint_id).delete(
         synchronize_session=False
     )
@@ -375,6 +670,18 @@ def delete_complaint_record(complaint):
         synchronize_session=False
     )
     ComplaintCorrection.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    SpamReviewEvent.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    ComplaintCategoryReviewEvent.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    ComplaintCategoryPrediction.query.filter_by(complaint_id=complaint_id).delete(
+        synchronize_session=False
+    )
+    ComplaintClusterAssignment.query.filter_by(complaint_id=complaint_id).delete(
         synchronize_session=False
     )
     db.session.delete(complaint)

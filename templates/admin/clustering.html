@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}AI Clustering - Smart Student Complaint Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">AI Clustering</h2>
+        <p class="text-muted small mb-0">K-Means groups complaints by embedding similarity. Categories are not used to assign clusters.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-2">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Complaints analyzed</span>
+            <h3 class="fw-bold mb-0">{{ clustering.analyzed }}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Generated clusters</span>
+            <h3 class="fw-bold mb-0">{{ clustering.clusters }}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Optimal K</span>
+            <h3 class="fw-bold mb-0">{{ clustering.optimal_k if clustering.optimal_k is not none else '—' }}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Silhouette score</span>
+            <h3 class="fw-bold mb-0">{% if clustering.silhouette is not none %}{{ '%.4f'|format(clustering.silhouette) }}{% else %}—{% endif %}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Largest cluster</span>
+            <h3 class="fw-bold mb-0 fs-6">{% if clustering.largest %}{{ clustering.largest.display_name }}{% else %}—{% endif %}</h3>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card stat-card p-3 h-100">
+            <span class="text-muted small text-uppercase">Last run</span>
+            <h3 class="fw-bold mb-0 fs-6">{% if clustering.run and clustering.run.completed_at %}{{ clustering.run.completed_at.strftime('%Y-%m-%d %H:%M') }}{% else %}None{% endif %}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Clustering controls</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.run_clustering') }}" class="row g-2 align-items-end" id="clustering-run-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="mode">K selection</label>
+                <select class="form-select" id="mode" name="mode">
+                    <option value="auto">Automatic K Selection</option>
+                    <option value="manual">Manual K Selection</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold" for="manual_k">Manual K</label>
+                <input class="form-control" type="number" min="2" max="10" id="manual_k" name="manual_k" placeholder="2-10">
+            </div>
+            <div class="col-md-7 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit" id="run-clustering-btn">{% if clustering.empty %}Run AI Clustering{% else %}Re-run Clustering{% endif %}</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('admin.clustering') }}">Refresh Results</a>
+                <a class="btn btn-outline-secondary" href="#clustering-history">Clustering History</a>
+            </div>
+        </form>
+        <div id="clustering-loading" class="small text-muted mt-2" style="display:none;">Clustering is running. This can take a little while on CPU.</div>
+        {% if clustering.new_complaints and not clustering.empty %}
+        <p class="small text-muted mt-2 mb-0">{{ clustering.new_complaints }} current complaint{{ 's' if clustering.new_complaints != 1 else '' }} {{ 'are' if clustering.new_complaints != 1 else 'is' }} not included in the latest run.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if payload %}
+{% if payload.run.warning %}
+<div class="alert alert-warning">{{ payload.run.warning }}</div>
+{% endif %}
+<p class="small text-muted">{{ payload.run.explanation }} Embedding model: {{ payload.run.embedding_backend }} / {{ payload.run.embedding_model }}. Clustered {{ payload.run.complaint_count }}, excluded {{ payload.run.excluded_count }}{% if payload.run.metrics.missing_embedding_count %}, missing embeddings {{ payload.run.metrics.missing_embedding_count }}{% endif %}.</p>
+<div class="card mb-4">
+    <div class="card-header">K selection results</div>
+    <div class="card-body">
+        <p class="mb-2">Recommended K: {{ payload.run.selected_k }}. Best silhouette score: {% if payload.run.silhouette is not none %}{{ '%.4f'|format(payload.run.silhouette) }}{% else %}Not available{% endif %}.</p>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr><th>K</th><th>Inertia (WCSS)</th><th>Change in inertia</th><th>Silhouette score</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in payload.run.metrics.elbow %}
+                    {% set match = payload.run.metrics.silhouette_curve | selectattr('k', 'equalto', row.k) | list %}
+                    <tr>
+                        <td>{{ row.k }}</td>
+                        <td>{{ '%.4f'|format(row.inertia) }}</td>
+                        <td>{% if row.change is not none %}{{ '%.4f'|format(row.change) }}{% else %}—{% endif %}</td>
+                        <td>{% if match %}{{ '%.4f'|format(match[0].score) }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Elbow Method</div>
+            <div class="card-body"><div style="height: 260px;"><canvas id="elbowChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Silhouette Score</div>
+            <div class="card-body"><div style="height: 260px;"><canvas id="silhouetteChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Cluster distribution</div>
+            <div class="card-body"><div style="height: 260px;"><canvas id="clusterDoughnut"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Complaints per cluster</div>
+            <div class="card-body"><div style="height: 260px;"><canvas id="clusterBar"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">2D cluster view</div>
+            <div class="card-body">
+                <p class="small text-muted">PCA is used only for this plot. K-Means uses the original embedding dimensions.</p>
+                <div style="height: 220px;"><canvas id="clusterScatter"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Evaluation metrics</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Silhouette Score:</strong> {% if payload.run.silhouette is not none %}{{ '%.4f'|format(payload.run.silhouette) }}{% else %}Not available{% endif %}<div class="small text-muted">Closer to 1 means tighter, better separated groups. This is not a probability.</div></div>
+            <div class="col-md-4"><strong>Davies-Bouldin Index:</strong> {% if payload.run.davies_bouldin is not none %}{{ '%.4f'|format(payload.run.davies_bouldin) }}{% else %}Not available{% endif %}<div class="small text-muted">Lower values mean clusters are more distinct from each other.</div></div>
+            <div class="col-md-4"><strong>Calinski-Harabasz Score:</strong> {% if payload.run.calinski_harabasz is not none %}{{ '%.4f'|format(payload.run.calinski_harabasz) }}{% else %}Not available{% endif %}<div class="small text-muted">Higher values mean denser clusters that are farther apart.</div></div>
+            <div class="col-md-4"><strong>Inertia:</strong> {% if payload.run.inertia is not none %}{{ '%.4f'|format(payload.run.inertia) }}{% else %}Not available{% endif %}<div class="small text-muted">Sum of squared distances from complaints to their cluster centroid.</div></div>
+            <div class="col-md-4"><strong>Iterations:</strong> {{ payload.run.iterations if payload.run.iterations is not none else 'Not available' }}</div>
+            <div class="col-md-4"><strong>Execution time:</strong> {% if payload.run.execution_time is not none %}{{ payload.run.execution_time }} seconds{% else %}Not available{% endif %}</div>
+        </div>
+        <p class="small text-muted mt-3 mb-0">K-Means is unsupervised, so classification accuracy is not reported.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {% for card in payload.cards %}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ card.cluster.display_name }}</h5>
+                        <div class="small text-muted">Cluster {{ card.cluster.cluster_index + 1 }} · {{ card.cluster.size }} complaints · {{ card.percent }}%</div>
+                    </div>
+                    <a href="{{ url_for('admin.cluster_detail', cluster_id=card.cluster.id) }}" class="btn btn-sm btn-outline-primary">View Cluster</a>
+                </div>
+                <div class="small mb-2">Keywords: {{ card.cluster.keyword_list | join(', ') if card.cluster.keyword_list else 'None extracted' }}</div>
+                <div class="small text-muted">Pending {{ card.pending }} · In progress {{ card.in_progress }} · Resolved {{ card.resolved }} · High priority {{ card.high }}</div>
+                <div class="small text-muted">Average silhouette: {% if card.cluster.silhouette is not none %}{{ '%.4f'|format(card.cluster.silhouette) }}{% else %}Not available{% endif %}</div>
+                <div class="small text-muted">Departments: {{ card.departments | join(', ') if card.departments else 'None' }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">AI Insights</div>
+    <ul class="list-group list-group-flush">
+        {% for item in payload.insights %}
+        <li class="list-group-item">{{ item }}</li>
+        {% else %}
+        <li class="list-group-item text-muted">No clustering insights are available yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% else %}
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="mb-0 text-muted">No clustering run has been saved yet. Run AI Clustering to create the first result.</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card" id="clustering-history">
+    <div class="card-header">Clustering History</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Run</th>
+                    <th>Status</th>
+                    <th>K</th>
+                    <th>Complaints</th>
+                    <th>Silhouette</th>
+                    <th>Model</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for run in history %}
+                <tr>
+                    <td>#{{ run.id }}</td>
+                    <td>{{ run.status }}</td>
+                    <td>{{ run.selected_k if run.selected_k is not none else '—' }}</td>
+                    <td>{{ run.complaint_count if run.complaint_count is not none else '—' }}</td>
+                    <td>{% if run.silhouette is not none %}{{ '%.4f'|format(run.silhouette) }}{% else %}—{% endif %}</td>
+                    <td>{{ run.embedding_backend or '—' }}</td>
+                    <td>{{ run.created_at.strftime('%Y-%m-%d %H:%M') if run.created_at else '' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No clustering history yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    {% if payload %}
+    const metrics = {{ payload.run.metrics | tojson }};
+    initElbowChart('elbowChart', metrics.elbow || [], {{ payload.run.elbow_k | tojson }});
+    initSilhouetteChart('silhouetteChart', metrics.silhouette_curve || [], {{ payload.run.selected_k | tojson }});
+    initClusterDoughnut('clusterDoughnut', {{ payload.distribution | tojson }});
+    initClusterBar('clusterBar', {{ payload.distribution | tojson }});
+    initClusterScatter('clusterScatter', {{ payload.scatter | tojson }}, {{ payload.centroids | tojson }});
+    {% endif %}
+    const form = document.getElementById('clustering-run-form');
+    const loading = document.getElementById('clustering-loading');
+    if (form && loading) {
+        form.addEventListener('submit', () => { loading.style.display = 'block'; });
+    }
+});
+</script>
+{% endblock %}

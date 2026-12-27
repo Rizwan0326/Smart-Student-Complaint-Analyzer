@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cluster.display_name }} - AI Clustering{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <a href="{{ url_for('admin.clustering') }}" class="btn btn-sm btn-outline-secondary mb-2">Back to AI Clustering</a>
+        <h2 class="fw-bold mb-1">{{ cluster.display_name }}</h2>
+        <p class="text-muted small mb-0">Generated name: {{ cluster.generated_name }}. Cluster ID {{ cluster.cluster_index + 1 }}.</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="mb-2"><strong>Representative keywords:</strong> {{ cluster.keyword_list | join(', ') if cluster.keyword_list else 'None extracted' }}</div>
+        <form method="POST" action="{{ url_for('admin.rename_cluster', cluster_id=cluster.id) }}" class="row g-2 align-items-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold" for="custom_name">Custom display name</label>
+                <input class="form-control" id="custom_name" name="custom_name" value="{{ cluster.custom_name or '' }}" placeholder="Optional administrator name">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary" type="submit">Save display name</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Representative complaints</div>
+    <ul class="list-group list-group-flush">
+        {% for complaint in representatives %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>#{{ complaint.id }} {{ complaint.title }}</span>
+            <a href="{{ url_for('admin.complaint_detail', complaint_id=complaint.id) }}" class="btn btn-sm btn-outline-primary">View complaint</a>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">No representative complaints were stored.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-4"><input class="form-control form-control-sm" name="search" value="{{ search or '' }}" placeholder="Search complaints"></div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="status">
+                    <option value="">All statuses</option>
+                    {% for value in ['Pending', 'In Progress', 'Resolved', 'Rejected'] %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="priority">
+                    <option value="">All priorities</option>
+                    {% for value in ['High', 'Medium', 'Low'] %}
+                    <option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="sort">
+                    <option value="distance" {% if sort == 'distance' %}selected{% endif %}>Distance</option>
+                    <option value="priority" {% if sort == 'priority' %}selected{% endif %}>Priority</option>
+                    <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Apply</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Complaint</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Distance</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in assignments %}
+                <tr>
+                    <td>#{{ row.complaint.id }} {{ row.complaint.title }}</td>
+                    <td>{{ row.complaint.category }}</td>
+                    <td>{{ row.complaint.priority }}</td>
+                    <td>{{ row.complaint.department }}</td>
+                    <td>{{ row.complaint.status }}</td>
+                    <td>{% if row.distance is not none %}{{ '%.4f'|format(row.distance) }}{% else %}—{% endif %}</td>
+                    <td><a href="{{ url_for('admin.complaint_detail', complaint_id=row.complaint.id) }}" class="btn btn-sm btn-outline-primary">View complaint</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No complaints matched these filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pages > 1 %}
+    <div class="card-body d-flex gap-2">
+        {% for number in range(1, pages + 1) %}
+        <a class="btn btn-sm {% if number == page %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="{{ url_for('admin.cluster_detail', cluster_id=cluster.id, page=number, search=search, status=selected_status, priority=selected_priority, sort=sort) }}">{{ number }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

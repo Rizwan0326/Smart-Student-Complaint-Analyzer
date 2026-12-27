@@ -126,6 +126,33 @@
                         <span class="text-muted small"><i class="bi bi-building me-2 text-primary"></i>Assigned Department</span>
                         <span class="fw-bold text-dark">{{ complaint.department }}</span>
                     </li>
+                </ul>
+
+                <div class="mb-3">
+                    {% set multilabel = multilabel or complaint.multilabel_data %}
+                    <span class="text-muted small fw-bold d-block mb-2">Applicable categories</span>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        {% for name in multilabel.applicable_categories %}
+                        <span class="badge bg-light text-dark border">{{ name }}</span>
+                        {% else %}
+                        <span class="small text-muted">
+                            {% if multilabel.status == 'not_analyzed' %}Category analysis is pending.
+                            {% elif multilabel.status == 'model_unavailable' %}Category analysis is temporarily unavailable.
+                            {% else %}No active category suggestions.{% endif %}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% if multilabel.additional_categories %}
+                    <p class="small text-muted mb-1">Suggested additional departments are not confirmed assignments:</p>
+                    <ul class="small text-muted mb-0">
+                        {% for name in multilabel.additional_categories %}
+                        <li>{{ name }} — {{ multilabel.suggested_departments.get(name, 'Suggestion pending review') }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+
+                <ul class="list-group list-group-flush mb-3">
 
                     <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
                         <span class="text-muted small"><i class="bi bi-emoji-smile me-2 text-primary"></i>Sentiment</span>

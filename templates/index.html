@@ -4,7 +4,7 @@
 {% block body_class %}home-page{% endblock %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=2">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=3">
 {% endblock %}
 {% block main_class %}landing{% endblock %}
 {% block content %}
@@ -13,7 +13,14 @@
         <span class="home-kicker">
             <i class="bi bi-stars"></i>Natural Language Processing Powered
         </span>
-        <h1 class="home-hero-title">AI Smart Campus <span>Helpdesk</span></h1>
+        <h1 class="home-hero-title" aria-label="AI Smart Campus Helpdesk">
+            <span class="hero-line">
+                <span class="hero-word">AI</span>
+                <span class="hero-word">Smart</span>
+                <span class="hero-word">Campus</span>
+            </span>
+            <span class="hero-line hero-line-accent">Helpdesk</span>
+        </h1>
         <p class="home-hero-lead">
             Describe the problem once. The helpdesk classifies it, scores sentiment and priority, and sends the ticket to the right campus office.
         </p>

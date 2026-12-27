@@ -9,6 +9,7 @@ from pathlib import Path
 from config import Config
 from ml.preprocessing import preprocess_pipeline, extract_keywords
 from ml.sentiment import analyze_sentiment
+from ml.spam_detection import detect_spam
 
 # Configurable Department Mapping
 # The six categories and offices named in the project proposal.
@@ -354,7 +355,7 @@ def predict_category(text: str) -> tuple:
         return "Other", None
 
 
-def analyze_complaint(text: str) -> dict:
+def analyze_complaint(text: str, *, include_emotion=True) -> dict:
     """
     Full End-to-End NLP Pipeline:
     1. Preprocessing & Lemmatization
@@ -384,6 +385,9 @@ def analyze_complaint(text: str) -> dict:
                 "priority_reason": "Low because the complaint text is empty.",
                 "department_reason": "General Administration is used when there is no complaint text.",
             },
+            "spam": detect_spam(text),
+            "emotion": _emotion_result(text) if include_emotion else None,
+            "multilabel": _multilabel_result(text, existing_primary="Other"),
         }
 
     category, confidence = predict_category(text)
@@ -431,6 +435,18 @@ def analyze_complaint(text: str) -> dict:
         print(f"Summary skipped: {exc}")
         summary = ""
 
+    try:
+        spam = detect_spam(text)
+    except Exception as exc:
+        print(f"Spam detection skipped: {exc}")
+        spam = {
+            "label": "not_analyzed",
+            "confidence": 0.0,
+            "needs_review": True,
+            "reason": "The spam detection model is unavailable.",
+            "model_available": False,
+        }
+
     return {
         "category": category,
         "confidence": confidence,
@@ -442,4 +458,60 @@ def analyze_complaint(text: str) -> dict:
         "keywords": keywords,
         "summary": summary,
         "explanation": explanation,
+        "spam": spam,
+        "emotion": _emotion_result(text) if include_emotion else None,
+        "multilabel": _multilabel_result(text, existing_primary=category),
     }
+
+
+def _multilabel_result(text: str, existing_primary: str = None) -> dict:
+    """Multi-label categories stay separate from the stored primary category."""
+    try:
+        from ml.multilabel_detection import detect_multiple_categories
+
+        return detect_multiple_categories(text, existing_primary=existing_primary)
+    except Exception as exc:
+        print(f"Multi-label detection skipped: {exc}")
+        return {
+            "detected_categories": [],
+            "primary_predicted_category": None,
+            "additional_categories": [],
+            "category_scores": {},
+            "category_thresholds": {},
+            "suggested_departments": {},
+            "detected_count": 0,
+            "multi_category": False,
+            "needs_manual_review": True,
+            "model_available": False,
+            "model_version": None,
+            "inference_time": 0.0,
+            "analysis_status": "model_unavailable",
+            "reason": "Multi-label category detection is unavailable.",
+            "primary_disagreement": False,
+            "existing_primary_category": existing_primary,
+        }
+
+
+def _emotion_result(text: str) -> dict:
+    """Emotion detection stays separate from category, priority, and status."""
+    try:
+        from ml.emotion_detection import analyze_emotions
+
+        return analyze_emotions(text)
+    except Exception as exc:
+        print(f"Emotion detection skipped: {exc}")
+        return {
+            "primary_emotion": None,
+            "primary_score": None,
+            "secondary_emotions": [],
+            "all_scores": {},
+            "model_name": None,
+            "model_version": None,
+            "model_available": False,
+            "analysis_status": "model_unavailable",
+            "language_status": "unknown",
+            "uncertainty": "high",
+            "inference_time": 0.0,
+            "needs_review": True,
+            "reason": "Emotion detection is unavailable.",
+        }

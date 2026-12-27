@@ -2,7 +2,7 @@
 
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, current_user
-from app.ai_records import apply_analysis, record_duplicate_suggestions
+from app.ai_records import apply_analysis, persist_pending_multilabel, record_duplicate_suggestions
 from app.models import db, Complaint, ComplaintDuplicate
 from app.utils import student_required
 from app.offices import category_names
@@ -133,6 +133,7 @@ def new_complaint():
         db.session.flush()
         record_initial_status(complaint, current_user.id)
         db.session.commit()
+        persist_pending_multilabel(complaint, analysis)
         record_duplicate_suggestions(complaint, full_text)
 
         flash(
@@ -203,4 +204,5 @@ def complaint_detail(complaint_id):
         "student/complaint_detail.html",
         complaint=complaint,
         similar_count=similar_count,
+        multilabel=complaint.multilabel_data,
     )

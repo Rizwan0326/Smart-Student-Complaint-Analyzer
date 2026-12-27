@@ -79,6 +79,23 @@
             </select>
         </div>
         <div class="col-lg-2 col-md-3 col-6">
+            <select class="form-select form-select-sm" name="spam_label">
+                <option value="">All spam labels</option>
+                <option value="genuine" {% if selected_spam_label == 'genuine' %}selected{% endif %}>Genuine</option>
+                <option value="spam" {% if selected_spam_label == 'spam' %}selected{% endif %}>Spam</option>
+                <option value="meaningless" {% if selected_spam_label == 'meaningless' %}selected{% endif %}>Meaningless</option>
+                <option value="irrelevant" {% if selected_spam_label == 'irrelevant' %}selected{% endif %}>Irrelevant</option>
+                <option value="not_analyzed" {% if selected_spam_label == 'not_analyzed' %}selected{% endif %}>Not analyzed</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <select class="form-select form-select-sm" name="spam_review">
+                <option value="">All review states</option>
+                <option value="1" {% if selected_spam_review == '1' %}selected{% endif %}>Awaiting spam review</option>
+                <option value="0" {% if selected_spam_review == '0' %}selected{% endif %}>No spam review flag</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
             <input type="date" class="form-control form-control-sm" name="date_from" value="{{ date_from or '' }}" aria-label="From date">
         </div>
         <div class="col-lg-2 col-md-3 col-6">
@@ -107,6 +124,7 @@
                             <th>Category & Dept</th>
                             <th>Priority</th>
                             <th>Confidence</th>
+                            <th>Spam check</th>
                             <th>Sentiment</th>
                             <th>Status</th>
                             <th>Date</th>
@@ -147,6 +165,12 @@
                                     {% if c.needs_admin_review %}
                                     <span class="badge bg-warning text-dark">Needs Admin Review</span>
                                     <div class="small text-muted">{{ confidence_review_note }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ c.spam_label or 'not_analyzed' }}</div>
+                                    {% if c.needs_spam_review %}
+                                    <span class="badge bg-warning text-dark">Spam review</span>
                                     {% endif %}
                                 </td>
                                 <td>

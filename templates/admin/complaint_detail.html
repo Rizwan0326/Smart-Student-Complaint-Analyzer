@@ -169,19 +169,197 @@
                     </div>
                 </div>
 
+                <div class="mb-3 p-3 bg-light rounded border">
+                    <div class="fw-bold text-dark mb-2">AI Multi-Category Analysis</div>
+                    <p class="small text-muted">These independent category scores describe the submitted wording and may be incorrect. The stored primary category and assigned department stay unchanged until an administrator changes them.</p>
+                    <div class="small mb-1"><strong>Analysis status:</strong> {{ multilabel.status }}</div>
+                    <div class="small mb-1"><strong>Active categories:</strong> {{ multilabel.detected_count }}
+                        {% if multilabel.needs_review %}<span class="badge bg-warning text-dark">Awaiting review</span>{% endif %}
+                    </div>
+                    <div class="small mb-1"><strong>Stored primary category:</strong> {{ complaint.category }}</div>
+                    <div class="small mb-1"><strong>Assigned department:</strong> {{ complaint.department }}</div>
+                    <div class="small mb-2"><strong>Model version:</strong> {{ multilabel.model_version or 'Not available' }}</div>
+                    {% if multilabel.disagreement %}
+                    <div class="alert alert-warning py-2 small">The Naive Bayes primary category and the multi-label primary prediction disagree. Both results are kept for review.</div>
+                    {% endif %}
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Category</th><th>Score</th><th>Threshold</th><th>Suggested department</th><th>Role</th><th>Review</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in multilabel.rows %}
+                                <tr>
+                                    <td>{{ row.category }}</td>
+                                    <td>{% if row.prediction_score is not none %}{{ '%.4f'|format(row.prediction_score) }}{% else %}—{% endif %}</td>
+                                    <td>{% if row.selected_threshold is not none %}{{ '%.2f'|format(row.selected_threshold) }}{% else %}—{% endif %}</td>
+                                    <td>{{ row.suggested_department or '—' }}</td>
+                                    <td>{% if row.category == complaint.category %}Primary stored{% elif row.is_primary_prediction %}Primary predicted{% else %}Additional{% endif %}</td>
+                                    <td>{{ row.review_status or 'pending' }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('admin.review_multilabel_category', complaint_id=complaint.id) }}" class="d-flex flex-wrap gap-1">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="category" value="{{ row.category }}">
+                                            <button class="btn btn-sm btn-success" type="submit" name="action" value="confirm">Confirm Category</button>
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="reject">Reject Suggested Category</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="7" class="text-muted">No multi-category rows have been saved yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.review_multilabel_category', complaint_id=complaint.id) }}" class="row g-2 mb-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="col-md-6">
+                            <select class="form-select form-select-sm" name="category">
+                                {% for name in categories %}
+                                <option value="{{ name }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-sm btn-outline-primary" type="submit" name="action" value="add_missing">Add Missing Category</button>
+                        </div>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.review_multilabel_category', complaint_id=complaint.id) }}" class="row g-2 mb-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="col-md-6">
+                            <select class="form-select form-select-sm" name="new_primary">
+                                {% for name in categories %}
+                                <option value="{{ name }}" {% if complaint.category == name %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-sm btn-primary" type="submit" name="action" value="change_primary">Change Primary Category</button>
+                        </div>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.review_multilabel_category', complaint_id=complaint.id) }}" class="mb-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="restore_original">Restore Original Prediction</button>
+                    </form>
+                    <div class="small fw-semibold mb-1">Review history</div>
+                    {% for event in multilabel.history %}
+                    <div class="small text-muted mb-1">
+                        {{ event.created_at.strftime('%Y-%m-%d %H:%M') if event.created_at else '' }}
+                        · {{ event.action }}
+                        {% if event.category %} · {{ event.category }}{% endif %}
+                        {% if event.previous_primary or event.new_primary %} · {{ event.previous_primary or 'none' }} → {{ event.new_primary or 'none' }}{% endif %}
+                    </div>
+                    {% else %}
+                    <div class="small text-muted">No administrator category decisions yet.</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3 p-3 bg-light rounded border">
+                    <div class="fw-bold text-dark mb-2">AI Emotion Analysis</div>
+                    <p class="small text-muted">VADER sentiment and DistilBERT emotion labels are separate. These predictions describe the submitted wording and may be incorrect. They are not facts about the student.</p>
+                    <div class="small mb-1"><strong>VADER sentiment:</strong> {{ complaint.sentiment }} ({{ complaint.sentiment_score }})</div>
+                    <div class="small mb-1"><strong>Analysis status:</strong> {{ emotion.status }}</div>
+                    <div class="small mb-1"><strong>Primary predicted emotion:</strong> {{ emotion.primary_emotion or 'None' }}</div>
+                    <div class="small mb-1"><strong>Secondary predicted emotions:</strong>
+                        {% if emotion.secondary_emotions %}
+                            {% for item in emotion.secondary_emotions %}{{ item.label }} ({{ '%.3f'|format(item.score) }}){% if not loop.last %}, {% endif %}{% endfor %}
+                        {% else %}
+                            None
+                        {% endif %}
+                    </div>
+                    <div class="small mb-1"><strong>Model score:</strong> {% if emotion.emotion_score is not none %}{{ '%.4f'|format(emotion.emotion_score) }}{% else %}Not available{% endif %}</div>
+                    <div class="small mb-1"><strong>Model name:</strong> {{ emotion.model_name or 'Not available' }}</div>
+                    <div class="small mb-2"><strong>Analysis timestamp:</strong> {{ emotion.analyzed_at.strftime('%Y-%m-%d %H:%M') if emotion.analyzed_at else 'Not analyzed' }}</div>
+                    {% if emotion.all_scores %}
+                    <div class="small fw-semibold mb-1">Model score bars</div>
+                    {% for label, score in emotion.all_scores.items() %}
+                    {% if score >= 0.15 %}
+                    <div class="small d-flex justify-content-between"><span>{{ label }}</span><span>{{ '%.3f'|format(score) }}</span></div>
+                    <div class="progress mb-2" style="height: 8px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: {{ (score * 100)|round(1) }}%;"></div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="mb-3 p-3 bg-light rounded border">
+                    <div class="fw-bold text-dark mb-2">AI Spam Detection</div>
+                    <div class="small mb-1"><strong>Current label:</strong> {{ complaint.spam_label or 'not_analyzed' }}</div>
+                    <div class="small mb-1"><strong>Confidence:</strong> {% if complaint.spam_confidence is not none %}{{ '%.4f'|format(complaint.spam_confidence) }}{% else %}Not available{% endif %}</div>
+                    <div class="small mb-1"><strong>Reason:</strong> {{ complaint.spam_reason or 'This complaint has not been scored yet.' }}</div>
+                    <div class="small mb-1"><strong>Original AI label:</strong> {{ complaint.spam_original_label or 'not_analyzed' }}</div>
+                    <div class="small mb-2"><strong>Model version:</strong> {{ complaint.spam_model_version or 'Not available' }}</div>
+                    {% if complaint.needs_spam_review %}
+                    <span class="badge bg-warning text-dark mb-2">Awaiting manual review</span>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('admin.review_spam', complaint_id=complaint.id) }}" class="mt-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold" for="corrected_label">Correct the AI prediction</label>
+                            <select class="form-select form-select-sm" id="corrected_label" name="corrected_label">
+                                {% for label in spam_labels %}
+                                <option value="{{ label }}" {% if complaint.spam_label == label %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input type="text" class="form-control form-control-sm" name="note" placeholder="Optional review note">
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-success" type="submit" name="action" value="mark_genuine">Mark as genuine</button>
+                            <button class="btn btn-sm btn-danger" type="submit" name="action" value="confirm_spam">Confirm as spam</button>
+                            <button class="btn btn-sm btn-primary" type="submit" name="action" value="correct">Save correction</button>
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="clear_review">Remove review flag</button>
+                        </div>
+                    </form>
+                    <div class="mt-3">
+                        <div class="small fw-semibold mb-1">Review history</div>
+                        {% for event in spam_history %}
+                        <div class="small text-muted mb-1">
+                            {{ event.created_at.strftime('%Y-%m-%d %H:%M') if event.created_at else '' }}
+                            · {{ event.action }}
+                            · {{ event.previous_label or 'none' }} → {{ event.new_label or 'none' }}
+                            {% if event.note %} · {{ event.note }}{% endif %}
+                        </div>
+                        {% else %}
+                        <div class="small text-muted">No administrator corrections yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
                 {% include "partials/ai_explanation.html" %}
                 {% include "partials/response_thread.html" %}
                 {% include "partials/status_history.html" %}
                 <div class="p-3 bg-light rounded small border">
-                    <div class="fw-bold text-dark mb-2">Suggested related complaints</div>
+                    <div class="fw-bold text-dark mb-2">AI Semantic Duplicate Detection</div>
+                    <div class="text-muted mb-2">Suggested related complaints</div>
                     {% for row in duplicates %}
-                        <div class="related-suggestion mb-2">
-                            <a href="{{ url_for('admin.complaint_detail', complaint_id=row.id) }}">#{{ row.id }}{% if row.title %} {{ row.title }}{% endif %}</a>
-                            <div class="text-muted">
+                        <div class="related-suggestion mb-3">
+                            <div class="fw-semibold">#{{ row.id }}{% if row.title %} {{ row.title }}{% endif %}</div>
+                            <div class="text-muted mb-1">
                                 {% if row.category %}{{ row.category }}{% endif %}
                                 {% if row.department %} · {{ row.department }}{% endif %}
+                                {% if row.status %} · {{ row.status }}{% endif %}
+                                {% if row.detection_method %} · {{ row.detection_method }}{% endif %}
                                 · {{ row.similarity }}%
                             </div>
+                            <div class="progress mb-2" style="height: 8px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ row.similarity }}%;" aria-valuenow="{{ row.similarity }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <a href="{{ url_for('admin.complaint_detail', complaint_id=row.id) }}" class="btn btn-sm btn-outline-primary">View complaint</a>
+                                <span class="badge bg-light text-dark border">{{ row.review_status or 'pending' }}</span>
+                            </div>
+                            <form method="POST" action="{{ url_for('admin.review_duplicate', complaint_id=complaint.id) }}" class="d-flex flex-wrap gap-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="related_id" value="{{ row.id }}">
+                                <button class="btn btn-sm btn-success" type="submit" name="action" value="confirm">Confirm Duplicate</button>
+                                <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="not_duplicate">Mark as Not Duplicate</button>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="keep_review">Keep for Review</button>
+                            </form>
                         </div>
                     {% else %}
                         <div class="text-muted">No similar complaint is above the review threshold.</div>

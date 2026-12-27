@@ -68,6 +68,40 @@ class Config:
     MODEL_PATH = MODELS_DIR / "complaint_classifier.pkl"
     VECTORIZER_PATH = MODELS_DIR / "tfidf_vectorizer.pkl"
     DATASET_PATH = DATA_DIR / "complaints_dataset.csv"
+    SPAM_MODEL_PATH = MODELS_DIR / "spam_classifier.pkl"
+    SPAM_VECTORIZER_PATH = MODELS_DIR / "spam_vectorizer.pkl"
+    SPAM_EVALUATION_PATH = MODELS_DIR / "spam_evaluation.json"
+    SPAM_REVIEW_THRESHOLD = float(os.environ.get("SPAM_REVIEW_THRESHOLD", "0.55"))
+    SPAM_LOW_CONFIDENCE = float(os.environ.get("SPAM_LOW_CONFIDENCE", "0.45"))
+    SEMANTIC_BACKEND = os.environ.get("SEMANTIC_BACKEND", "sentence-bert")
+    SENTENCE_MODEL = os.environ.get(
+        "SENTENCE_MODEL",
+        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    )
+    SENTENCE_MODEL_DIR = MODELS_DIR / "hf_cache"
+    SEMANTIC_EVALUATION_PATH = MODELS_DIR / "semantic_similarity_evaluation.json"
+    TFIDF_SIMILARITY_THRESHOLD = float(
+        os.environ.get("DUPLICATE_SIMILARITY_THRESHOLD", "0.34")
+    )
+    SBERT_SIMILARITY_THRESHOLD = float(
+        os.environ.get("SBERT_SIMILARITY_THRESHOLD", "0.70")
+    )
+    EMOTION_MODEL = os.environ.get("EMOTION_MODEL", "BruceIC/emoticare")
+    EMOTION_MODEL_VERSION = os.environ.get(
+        "EMOTION_MODEL_VERSION", "emoticare-distilbert-goemotions-v2"
+    )
+    EMOTION_MODEL_DIR = MODELS_DIR / "hf_cache"
+    EMOTION_EVALUATION_PATH = MODELS_DIR / "emotion_evaluation.json"
+    EMOTION_ALLOW_DOWNLOAD = os.environ.get("EMOTION_ALLOW_DOWNLOAD", "0")
+    EMOTION_THRESHOLD = float(os.environ.get("EMOTION_THRESHOLD", "0.45"))
+    MULTILABEL_MODEL_PATH = MODELS_DIR / "multilabel_classifier.pkl"
+    MULTILABEL_VECTORIZER_PATH = MODELS_DIR / "multilabel_vectorizer.pkl"
+    MULTILABEL_BINARIZER_PATH = MODELS_DIR / "multilabel_binarizer.pkl"
+    MULTILABEL_THRESHOLDS_PATH = MODELS_DIR / "multilabel_thresholds.json"
+    MULTILABEL_EVALUATION_PATH = MODELS_DIR / "multilabel_evaluation.json"
+    MULTILABEL_MODEL_VERSION = os.environ.get(
+        "MULTILABEL_MODEL_VERSION", "ovr-logreg-tfidf-v1"
+    )
 
     # Safely ensure required runtime directories exist
     try:
@@ -94,6 +128,8 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     CSRF_ENABLED = False
     SECRET_KEY = "test-secret-key"
+    SEMANTIC_BACKEND = "tfidf"
+    EMOTION_ALLOW_DOWNLOAD = False
 
 
 class ProductionConfig(Config):

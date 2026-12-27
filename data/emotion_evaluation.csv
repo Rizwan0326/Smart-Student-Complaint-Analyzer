@@ -1,0 +1,253 @@
+id,group_id,split,language,text,labels
+e001,g001,test,english,I am extremely angry about my incorrect attendance.,anger
+e002,g001,test,english,I am very angry that my attendance is still wrong.,anger
+e003,g002,validation,english,I am furious that the exam office ignored my complaint.,anger
+e004,g003,test,english,This unfair fee charge makes me angry.,anger
+e005,g004,validation,english,I am angry because nobody answered my hostel complaint.,anger
+e006,g005,test,english,I am afraid I will miss my final examination.,fear
+e007,g005,test,english,I fear I will miss the final exam.,fear
+e008,g006,validation,english,I am scared the exposed wire will hurt someone.,fear
+e009,g007,test,english,I am worried I will lose my scholarship.,fear|nervousness
+e010,g008,validation,english,I am afraid my hall ticket will not be issued.,fear
+e011,g009,test,english,I am disappointed because nobody has resolved my issue.,disappointment
+e012,g009,test,english,I am disappointed that my issue is still unresolved.,disappointment
+e013,g010,validation,english,I expected the portal to work and I am disappointed.,disappointment
+e014,g011,test,english,The delayed result has left me disappointed.,disappointment
+e015,g012,validation,english,I do not understand why my fee is still pending.,confusion
+e016,g012,validation,english,I cannot understand why the fee still shows pending.,confusion
+e017,g013,test,english,I am confused about the new exam timetable.,confusion
+e018,g014,validation,english,The attendance rules are confusing this semester.,confusion
+e019,g015,test,english,Thank you for fixing my attendance problem.,gratitude
+e020,g015,test,english,Thanks for correcting my attendance record.,gratitude
+e021,g016,validation,english,I am grateful that the hostel water was restored.,gratitude
+e022,g017,test,english,Thank you for issuing my hall ticket.,gratitude
+e023,g018,validation,english,The projector in classroom 12 is not working.,neutral
+e024,g018,validation,english,Classroom 12 projector is not working.,neutral
+e025,g019,test,english,The library is closed after 6 pm.,neutral
+e026,g020,validation,english,Please update the bus timetable on the notice board.,neutral
+e027,g021,test,english,My student card is not opening the laboratory door.,neutral
+e028,g022,validation,english,I am worried and angry because my result is missing.,fear|anger
+e029,g022,validation,english,I am angry and worried that my result is missing.,anger|fear
+e030,g023,test,english,I am sad and disappointed about the cancelled lab.,sadness|disappointment
+e031,g024,validation,english,I am nervous and confused before the viva.,nervousness|confusion
+e032,g025,test,english,"I am not angry, I just need my record corrected.",neutral
+e033,g025,test,english,I am not angry. I only need the record corrected.,neutral
+e034,g026,validation,english,"I am not afraid, I just want the exam room confirmed.",neutral
+e035,g027,test,english,There is an exposed electrical wire in the laboratory.,neutral
+e036,g028,validation,english,Water is leaking from the hostel bathroom ceiling.,neutral
+e037,g029,test,english,The campus wifi disconnects every few minutes.,annoyance
+e038,g030,validation,english,I am annoyed that the printer is jammed again.,annoyance
+e039,g031,test,english,I disapprove of the sudden change to the exam rules.,disapproval
+e040,g032,validation,english,I feel relief now that the fee receipt appeared.,relief
+e041,g033,test,english,I was surprised that the result was published early.,surprise
+e042,g034,validation,english,I feel sad that the study room was closed.,sadness
+e043,g035,test,english,I am happy that the library hours were extended.,joy
+e044,g036,validation,english,Please check why my scholarship payment is late.,neutral
+e045,g037,test,english,The classroom fan is making a loud noise.,neutral
+e046,g038,validation,english,I am frustrated and annoyed by the repeated portal errors.,annoyance|anger
+e047,g039,test,english,"Help, the laboratory sink is overflowing.",fear
+e048,g040,validation,english,I cannot find my name on the attendance sheet.,confusion
+e049,g041,test,english,The cafeteria food made several students sick.,disgust
+e050,g042,validation,english,I regret not reporting the broken lock earlier.,remorse
+e051,g043,test,english,I am proud of the support team for fixing the portal.,pride|gratitude
+e052,g044,validation,english,I hope the exam form will open tomorrow.,optimism
+e053,g045,test,english,I want the administration to repair the hostel roof.,desire
+e054,g046,validation,english,The teacher was caring when I asked for help.,caring
+e055,g047,test,english,I admire the librarian for finding my lost book.,admiration
+e056,g048,validation,english,The orientation video was amusing.,amusement
+e057,g049,test,english,I approve the new library timing.,approval
+e058,g050,validation,english,I am curious why the portal shows two fee amounts.,curiosity
+e059,g051,test,english,I love the new reading area in the library.,love
+e060,g052,validation,english,I realized the form deadline is tomorrow.,realization
+e061,g053,test,english,I feel grief after the sudden campus closure notice.,grief
+e062,g054,validation,english,I am embarrassed that my form was submitted twice.,embarrassment
+e063,g055,test,english,I am excited for the science exhibition.,excitement
+e064,g056,validation,english,Short wifi outage in lab 2.,neutral
+e065,g057,test,english,Fee pending.,neutral
+e066,g058,validation,english,Angry about marks.,anger
+e067,g059,test,english,Afraid of missing exam.,fear
+e068,g060,validation,english,Thank you.,gratitude
+e069,g061,test,english,The heater is not working in classroom 4.,neutral
+e070,g062,validation,english,I am disappointed with the slow complaint response.,disappointment
+e071,g063,test,english,Why is my transcript still unavailable?,confusion
+e072,g064,validation,english,I am nervous about the practical exam tomorrow.,nervousness
+e073,g065,test,english,The broken chair in room 8 needs repair.,neutral
+e074,g066,validation,english,I am angry and disappointed about the lost answer sheet.,anger|disappointment
+e075,g067,test,english,Please restore electricity in hostel wing B.,neutral
+e076,g068,validation,english,I am grateful and relieved that the issue was fixed.,gratitude|relief
+e077,g069,test,english,The notice board still shows last month's dates.,annoyance
+e078,g070,validation,english,"I do not feel angry, I only want a clear answer.",neutral
+e079,g071,test,english,My ID card was not printed before exams.,disappointment
+e080,g072,validation,english,I am scared to use the damaged staircase.,fear
+e081,g073,test,english,The bus arrived late again this morning.,annoyance
+e082,g074,validation,english,I appreciate the staff who repaired the projector.,gratitude
+e083,g075,test,english,The course outline is missing from the portal.,neutral
+e084,g076,validation,english,I am confused and worried about the missing result.,confusion|fear
+e085,g077,test,english,Nobody has cleaned the laboratory benches.,disapproval
+e086,g078,validation,english,I am sad that my group project files were deleted.,sadness
+e087,g079,test,english,The new timetable is surprising and confusing.,surprise|confusion
+e088,g080,validation,english,Please confirm whether the office is open today.,neutral
+e089,g081,test,english,I am annoyed and disappointed by the repeated delays.,annoyance|disappointment
+e090,g082,validation,english,The drinking water cooler is empty.,neutral
+e091,g083,test,english,I fear the scholarship form will be rejected.,fear
+e092,g084,validation,english,Thank you for answering my hostel complaint.,gratitude
+e093,g085,test,english,"I am not disappointed, I just need the receipt.",neutral
+e094,g086,validation,english,The microphone in the seminar hall is silent.,neutral
+e095,g087,test,english,I am angry that my complaint was closed without a reply.,anger
+e096,g088,validation,english,I do not understand the revaluation process.,confusion
+e097,g089,test,english,I am relieved that the exam clash was removed.,relief
+e098,g090,validation,english,The corridor lights have been off for three days.,neutral
+e099,g091,test,english,I am worried about walking through the dark parking area.,fear|nervousness
+e100,g092,validation,english,Please add my name to the sports team list.,neutral
+e101,g093,test,english,I am disappointed and sad about the cancelled trip.,disappointment|sadness
+e102,g094,validation,english,The portal password reset is not sending email.,neutral
+e103,g095,test,english,I am grateful for the quick library response.,gratitude
+e104,g096,validation,english,I am furious about the incorrect fine.,anger
+e105,g097,test,english,The lab assistant explained the safety rules clearly.,approval
+e106,g098,validation,english,I am confused by the two different fee deadlines.,confusion
+e107,g099,test,english,There is no soap in the washroom.,neutral
+e108,g100,validation,english,I am afraid the ceiling crack is getting worse.,fear
+e109,g101,test,english,I am happy the wifi is working again.,joy
+e110,g102,validation,english,The assignment upload failed at midnight.,annoyance
+e111,g103,test,english,"I am not confused, I need the official notice.",neutral
+e112,g104,validation,english,Please repair the broken window in room 3.,neutral
+e113,g105,test,english,I am disappointed that the lab session was cancelled.,disappointment
+e114,g106,validation,english,I thank the accounts office for correcting my challan.,gratitude
+e115,g107,test,english,I am nervous and afraid before the result announcement.,nervousness|fear
+e116,g108,validation,english,The campus map on the website is outdated.,neutral
+e117,g109,test,english,I am angry and annoyed by the locked computer lab.,anger|annoyance
+e118,g110,validation,english,My attendance percentage is missing from the portal.,confusion
+e119,g111,test,english,I am surprised the office closed early today.,surprise
+e120,g112,validation,english,The hostel geyser is not heating water.,neutral
+e121,g113,test,english,I feel relief after receiving the corrected marksheet.,relief
+e122,g114,validation,english,I am sad and worried about the missing internship letter.,sadness|fear
+e123,g115,test,english,Please share the revised exam seating plan.,neutral
+e124,g116,validation,english,I am disappointed and angry that the complaint was ignored.,disappointment|anger
+e125,g117,test,english,The classroom clock is showing the wrong time.,neutral
+e126,g118,validation,english,I am grateful that the lost ID card was returned.,gratitude
+e127,g119,test,english,I do not understand why my elective was changed.,confusion
+e128,g120,validation,english,I am afraid the bus will leave without notice.,fear
+e129,g121,test,english,The printer paper tray is empty.,neutral
+e130,g122,validation,english,I am annoyed that the same error appears every day.,annoyance
+e131,g123,test,english,Thank you for extending the submission deadline.,gratitude
+e132,g124,validation,english,"I am not sad, I only need the file restored.",neutral
+e133,g125,test,english,The fire extinguisher in the corridor is missing.,fear
+e134,g126,validation,english,I am confused about which form to submit.,confusion
+e135,g127,test,english,I am disappointed by the unclean dining hall.,disappointment
+e136,g128,validation,english,Please update my phone number in the student record.,neutral
+e137,g129,test,english,I am angry that the invigilator refused my admit card.,anger
+e138,g130,validation,english,I am relieved the power outage ended before the exam.,relief
+e139,r001,test,roman_urdu,Meri attendance galat lagi hui hai.,neutral
+e140,r001,test,roman_urdu,Meri hazri galat lagi hai.,neutral
+e141,r002,validation,roman_urdu,Mujhe gussa aa raha hai ke meri fees abhi pending hai.,anger
+e142,r003,test,roman_urdu,Mujhe dar hai ke main exam miss kar dunga.,fear
+e143,r004,validation,roman_urdu,Main mayoos hun kyun ke masla hal nahi hua.,disappointment
+e144,r005,test,roman_urdu,Mujhe samajh nahi aa raha ke result kyun nahi aya.,confusion
+e145,r006,validation,roman_urdu,Shukriya ke aap ne meri attendance theek kar di.,gratitude
+e146,r007,test,roman_urdu,Hostel mein pani nahi aa raha.,neutral
+e147,r008,validation,roman_urdu,Mujhe bohat gussa hai ke complaint ka jawab nahi mila.,anger
+e148,r009,test,roman_urdu,Main pareshan hun ke hall ticket download nahi ho raha.,fear|nervousness
+e149,r010,validation,roman_urdu,Library ki wifi band hai.,neutral
+e150,r011,test,roman_urdu,Mujhe afsos hai ke lab class cancel ho gayi.,disappointment|sadness
+e151,r012,validation,roman_urdu,Yeh fee portal mujhe confuse kar raha hai.,confusion
+e152,r013,test,roman_urdu,"Bohat shukriya, mera masla hal ho gaya.",gratitude
+e153,r014,validation,roman_urdu,Classroom ka projector kharab hai.,neutral
+e154,r015,test,roman_urdu,Mujhe gussa aur dar dono hai kyun ke result missing hai.,anger|fear
+e155,r016,validation,roman_urdu,"Main gussa nahi hun, sirf record theek chahiye.",neutral
+e156,r017,test,roman_urdu,Bus roz late aa rahi hai.,annoyance
+e157,r018,validation,roman_urdu,Mujhe dar lag raha hai ke scholarship reject ho jayegi.,fear
+e158,r019,test,roman_urdu,Bijli kai din se nahi aa rahi.,neutral
+e159,r020,validation,roman_urdu,Main uljhan mein hun ke kaunsa form jama karna hai.,confusion
+e160,r021,test,roman_urdu,"Aap ka shukriya, hall ticket mil gaya.",gratitude
+e161,r022,validation,roman_urdu,Mujhe mayoosi hai ke koi jawab nahi de raha.,disappointment
+e162,r023,test,roman_urdu,Kamre ka pankha kaam nahi kar raha.,neutral
+e163,r024,validation,roman_urdu,Mujhe gussa hai ke fine ghalat lag gaya.,anger
+e164,r025,test,roman_urdu,Main nervous hun kal ke practical exam ki wajah se.,nervousness
+e165,r026,validation,roman_urdu,Pani ka cooler khali hai.,neutral
+e166,r027,test,roman_urdu,Mujhe samajh nahi aa raha ke deadline kab hai.,confusion
+e167,r028,validation,roman_urdu,"Shukriya, wifi ab chal rahi hai.",gratitude
+e168,r029,test,roman_urdu,Main udaas hun ke project file delete ho gayi.,sadness
+e169,r030,validation,roman_urdu,Hostel ka geyser garam pani nahi de raha.,neutral
+e170,r031,test,roman_urdu,Mujhe dar hai ke seedhiyan kharab hain.,fear
+e171,r032,validation,roman_urdu,Main naraz hun ke office jaldi band ho gaya.,anger|annoyance
+e172,r033,test,roman_urdu,Mera student card darwaza nahi khol raha.,neutral
+e173,r034,validation,roman_urdu,Mujhe relief mila ke exam clash hat gaya.,relief
+e174,r035,test,roman_urdu,Yeh naya timetable confusing hai.,confusion
+e175,r036,validation,roman_urdu,Main shukar guzar hun ke ID card wapas mil gaya.,gratitude
+e176,r037,test,roman_urdu,Lab mein bijli ka taar nanga para hai.,neutral
+e177,r038,validation,roman_urdu,Mujhe gussa hai ke marks kam kar diye gaye.,anger
+e178,r039,test,roman_urdu,Main hairan hun ke result jaldi aa gaya.,surprise
+e179,r040,validation,roman_urdu,Canteen ka khana theek nahi lag raha.,disgust
+e180,m001,test,mixed,Meri attendance is wrong and I am angry.,anger
+e181,m002,validation,mixed,I am afraid ke exam miss ho jayega.,fear
+e182,m003,test,mixed,Fee pending hai and I do not understand why.,confusion
+e183,m004,validation,mixed,"Thank you, mera masla hal ho gaya.",gratitude
+e184,m005,test,mixed,Projector kharab hai in classroom 12.,neutral
+e185,m006,validation,mixed,I am disappointed kyun ke issue resolve nahi hua.,disappointment
+e186,m007,test,mixed,Mujhe dar hai I will miss the viva.,fear
+e187,m008,validation,mixed,Wifi band hai and students cannot submit the form.,neutral
+e188,m009,test,mixed,"I am confused, result portal pe nahi aa raha.",confusion
+e189,m010,validation,mixed,Shukriya for fixing the hostel water.,gratitude
+e190,m011,test,mixed,Main angry hun because my marks are missing.,anger
+e191,m012,validation,mixed,"Please check, meri fees double cut gayi.",neutral
+e192,m013,test,mixed,I am worried ke hall ticket nahi milega.,fear
+e193,m014,validation,mixed,The bus is late aur students miss class kar rahe hain.,annoyance
+e194,m015,test,mixed,"I am not angry, sirf record correct karna hai.",neutral
+e195,m016,validation,mixed,Lab wire exposed hai and I am scared.,fear
+e196,m017,test,mixed,"Thank you, attendance ab theek hai.",gratitude
+e197,m018,validation,mixed,I do not understand yeh naya rule.,confusion
+e198,m019,test,mixed,Main disappointed hun with the slow reply.,disappointment
+e199,m020,validation,mixed,"Classroom fan not working, bohat garmi hai.",neutral
+e200,g131,test,english,I am angry that the hostel gate was locked without notice.,anger
+e201,g132,validation,english,I fear the damaged railing will cause a fall.,fear
+e202,g133,test,english,I am disappointed that the promised repair never happened.,disappointment
+e203,g134,validation,english,I cannot understand the new scholarship criteria.,confusion
+e204,g135,test,english,Thank you for replacing the broken classroom chair.,gratitude
+e205,g136,validation,english,The notice about library closure is posted on the door.,neutral
+e206,g137,test,english,I am annoyed by the repeated false fire alarms.,annoyance
+e207,g138,validation,english,I am nervous about presenting without a working microphone.,nervousness
+e208,g139,test,english,I am sad that the mentoring session was cancelled.,sadness
+e209,g140,validation,english,I am relieved that the duplicate fee was reversed.,relief
+e210,g141,test,english,I was surprised to find my name missing from the list.,surprise
+e211,g142,validation,english,I am angry and worried about the missing internship form.,anger|fear
+e212,g143,test,english,"I am not afraid of the exam, I only need the room number.",neutral
+e213,g144,validation,english,Please repair the leaking pipe behind the laboratory.,neutral
+e214,g145,test,english,I appreciate the guard who found my bag.,gratitude
+e215,g146,validation,english,The elective registration page keeps showing an error.,annoyance
+e216,g147,test,english,I am confused and disappointed by the changed deadline.,confusion|disappointment
+e217,g148,validation,english,There is no light in the stairwell after sunset.,neutral
+e218,g149,test,english,I am afraid to enter the flooded basement.,fear
+e219,g150,validation,english,I am grateful and happy that the portal is working.,gratitude|joy
+e220,g151,test,english,The seminar recording was not uploaded.,neutral
+e221,g152,validation,english,I am furious that my complaint was marked resolved incorrectly.,anger
+e222,g153,test,english,I do not understand why two offices asked for the same form.,confusion
+e223,g154,validation,english,I am disappointed and annoyed by the dirty classroom.,disappointment|annoyance
+e224,g155,test,english,Please confirm the office hours for Friday.,neutral
+e225,r041,test,roman_urdu,Mujhe gussa hai ke hostel ka gate bina bataye band kar diya.,anger
+e226,r042,validation,roman_urdu,Mujhe dar hai ke railing toot sakti hai.,fear
+e227,r043,test,roman_urdu,Main mayoos hun ke repair ka wada poora nahi hua.,disappointment
+e228,r044,validation,roman_urdu,Mujhe scholarship ke naye rules samajh nahi aa rahe.,confusion
+e229,r045,test,roman_urdu,Shukriya ke classroom ki kursi badal di.,gratitude
+e230,r046,validation,roman_urdu,Library band hone ka notice darwaze par laga hai.,neutral
+e231,r047,test,roman_urdu,Bar bar alarm bajne se main tang aa gaya hun.,annoyance
+e232,r048,validation,roman_urdu,Mic kharab hone ki wajah se main nervous hun.,nervousness
+e233,r049,test,roman_urdu,Main udaas hun ke mentoring session cancel ho gaya.,sadness
+e234,r050,validation,roman_urdu,Duplicate fee wapas hone par mujhe relief mila.,relief
+e235,m021,test,mixed,I am angry ke hostel gate bina notice ke lock ho gaya.,anger
+e236,m022,validation,mixed,Mujhe dar hai the railing is unsafe.,fear
+e237,m023,test,mixed,"I am confused, scholarship rules samajh nahi aa rahe.",confusion
+e238,m024,validation,mixed,"Thank you, classroom chair replace ho gayi.",gratitude
+e239,m025,test,mixed,Library closed hai and the notice is on the door.,neutral
+e240,m026,validation,mixed,I am disappointed ke repair abhi tak nahi hua.,disappointment
+e241,m027,test,mixed,Main nervous hun because the microphone is not working.,nervousness
+e242,m028,validation,mixed,"Please repair the pipe, pani leak ho raha hai.",neutral
+e243,g156,validation,english,I am angry about the sudden hostel curfew change.,anger
+e244,g157,test,english,I fear the wet floor near the laboratory entrance.,fear
+e245,g158,validation,english,I am disappointed that the sports ground stayed locked.,disappointment
+e246,g159,test,english,I am confused by the two different attendance percentages.,confusion
+e247,g160,validation,english,Thank you for opening the computer lab on Saturday.,gratitude
+e248,g161,test,english,The department office will remain closed on Monday.,neutral
+e249,g162,validation,english,I am worried and confused about the missing admit card.,fear|confusion
+e250,g163,test,english,"I am not disappointed, I only need the updated receipt.",neutral
+e251,g164,validation,english,The washroom tap has been dripping since morning.,neutral
+e252,g165,test,english,I am grateful that the exam clash was corrected.,gratitude

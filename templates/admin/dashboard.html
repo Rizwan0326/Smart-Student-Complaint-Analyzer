@@ -19,6 +19,68 @@
 {% endblock %}
 
 {% block panels %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h6 class="fw-bold mb-1">Multi-Category Analysis</h6>
+            {% if multilabel.empty %}
+            <p class="text-muted small mb-0">No complaints have multi-category results yet. Existing rows stay not analyzed until an administrator starts analysis.</p>
+            {% else %}
+            <p class="text-muted small mb-0">
+                {{ multilabel.analyzed }} analyzed.
+                {{ multilabel.multi }} multi-category.
+                {{ multilabel.awaiting }} awaiting analysis.
+            </p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('admin.multilabel') }}" class="btn btn-outline-primary btn-sm">Open Multi-Category Analysis</a>
+    </div>
+</div>
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h6 class="fw-bold mb-1">Emotion Analysis</h6>
+            {% if emotions.empty %}
+            <p class="text-muted small mb-0">No complaints have emotion results yet. Existing rows stay not analyzed until an administrator starts analysis.</p>
+            {% else %}
+            <p class="text-muted small mb-0">
+                {{ emotions.analyzed }} analyzed.
+                Most frequent predicted emotion: {{ emotions.most_frequent or 'None' }}.
+                {{ emotions.awaiting }} awaiting analysis.
+            </p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('admin.emotions') }}" class="btn btn-outline-primary btn-sm">Open Emotion Analysis</a>
+    </div>
+</div>
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h6 class="fw-bold mb-1">AI Clustering</h6>
+            {% if clustering.empty %}
+            <p class="text-muted small mb-0">No clustering run has been saved yet.</p>
+            {% else %}
+            <p class="text-muted small mb-0">
+                Latest run analyzed {{ clustering.analyzed }} complaints into {{ clustering.clusters }} clusters.
+                Optimal K: {{ clustering.optimal_k }}.
+                {% if clustering.new_complaints %}
+                {{ clustering.new_complaints }} current complaint{{ 's' if clustering.new_complaints != 1 else '' }} {{ 'are' if clustering.new_complaints != 1 else 'is' }} not in that run.
+                {% endif %}
+            </p>
+            {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.clustering') }}" class="btn btn-outline-primary btn-sm">Open AI Clustering</a>
+            {% if clustering.empty %}
+            <form method="POST" action="{{ url_for('admin.run_clustering') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="mode" value="auto">
+                <button class="btn btn-primary btn-sm" type="submit">Run Clustering</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
 <!-- Real-time Chart.js Analytics Grid -->
 <div class="row g-3 mb-4">
     <!-- Category Distribution Chart -->

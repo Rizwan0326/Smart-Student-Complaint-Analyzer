@@ -1,0 +1,131 @@
+{
+  "model": "Random Forest",
+  "model_version": "tfidf-random-forest-spam-4class",
+  "dataset": "spam_detection_dataset.csv",
+  "dataset_note": "The training file is synthetic. These scores describe that file and still need real-world validation.",
+  "rows": 1389,
+  "label_counts": {
+    "genuine": 443,
+    "spam": 386,
+    "meaningless": 290,
+    "irrelevant": 270
+  },
+  "split": "stratified 80/20, random_state 42, near-duplicate groups kept in the same split, vectorizers fit on training rows only",
+  "near_duplicate_groups": 1260,
+  "train_size": 1114,
+  "test_size": 275,
+  "accuracy": 0.9673,
+  "macro_precision": 0.9733,
+  "macro_recall": 0.9627,
+  "macro_f1": 0.9668,
+  "confusion_matrix": {
+    "labels": [
+      "genuine",
+      "spam",
+      "meaningless",
+      "irrelevant"
+    ],
+    "matrix": [
+      [
+        89,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        72,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        57,
+        0
+      ],
+      [
+        6,
+        0,
+        0,
+        48
+      ]
+    ]
+  },
+  "per_class": {
+    "genuine": {
+      "precision": 0.9271,
+      "recall": 0.9889,
+      "f1": 0.957,
+      "support": 90
+    },
+    "spam": {
+      "precision": 1.0,
+      "recall": 0.973,
+      "f1": 0.9863,
+      "support": 74
+    },
+    "meaningless": {
+      "precision": 0.9661,
+      "recall": 1.0,
+      "f1": 0.9828,
+      "support": 57
+    },
+    "irrelevant": {
+      "precision": 1.0,
+      "recall": 0.8889,
+      "f1": 0.9412,
+      "support": 54
+    }
+  },
+  "classification_report": {
+    "genuine": {
+      "precision": 0.9270833333333334,
+      "recall": 0.9888888888888889,
+      "f1-score": 0.956989247311828,
+      "support": 90.0
+    },
+    "spam": {
+      "precision": 1.0,
+      "recall": 0.972972972972973,
+      "f1-score": 0.9863013698630136,
+      "support": 74.0
+    },
+    "meaningless": {
+      "precision": 0.9661016949152542,
+      "recall": 1.0,
+      "f1-score": 0.9827586206896551,
+      "support": 57.0
+    },
+    "irrelevant": {
+      "precision": 1.0,
+      "recall": 0.8888888888888888,
+      "f1-score": 0.9411764705882353,
+      "support": 54.0
+    },
+    "accuracy": 0.9672727272727273,
+    "macro avg": {
+      "precision": 0.973296257062147,
+      "recall": 0.9626876876876876,
+      "f1-score": 0.9668064271131831,
+      "support": 275.0
+    },
+    "weighted avg": {
+      "precision": 0.9691101694915253,
+      "recall": 0.9672727272727273,
+      "f1-score": 0.9671131069781913,
+      "support": 275.0
+    }
+  },
+  "genuine_misclassified_as_spam": 0,
+  "genuine_misclassified_as_non_genuine": 1,
+  "features": [
+    "TF-IDF word unigrams and bigrams",
+    "TF-IDF character n-grams",
+    "text length",
+    "repeated character ratio",
+    "unique word ratio",
+    "numeric character ratio",
+    "special character ratio"
+  ]
+}

@@ -58,6 +58,11 @@ function showPreviewMessage(container, message) {
     container.replaceChildren();
     container.appendChild(textNode('div', 'small text-muted', message));
     container.style.display = 'block';
+    const spamBox = document.getElementById('spam-feedback-box');
+    if (spamBox) {
+        spamBox.replaceChildren();
+        spamBox.style.display = 'none';
+    }
 }
 
 function renderNLPResult(result, targetContainerId) {
@@ -153,6 +158,9 @@ function renderNLPResult(result, targetContainerId) {
         card.appendChild(textNode('div', 'small text-muted mt-2', LOW_CONFIDENCE_NOTE));
     }
 
+    renderSpamFeedback(result.spam);
+    renderDetectedIssues(result.multilabel, card);
+
     const details = document.createElement('div');
     details.className = 'mt-3 pt-2 border-top small text-muted';
     details.append(
@@ -163,6 +171,95 @@ function renderNLPResult(result, targetContainerId) {
     card.appendChild(details);
     container.appendChild(card);
     container.style.display = 'block';
+}
+
+function renderDetectedIssues(multilabel, card) {
+    if (!card) return;
+    const section = document.createElement('div');
+    section.className = 'mt-3 pt-2 border-top';
+    section.appendChild(textNode('div', 'fw-semibold mb-2', 'AI Detected Issues'));
+    if (!multilabel || !multilabel.model_available) {
+        section.appendChild(textNode('div', 'small text-muted', 'Multi-category analysis is unavailable. The primary category above is unchanged.'));
+        card.appendChild(section);
+        return;
+    }
+    const primary = multilabel.existing_primary_category || multilabel.primary_predicted_category || 'Not available';
+    section.appendChild(textNode('div', 'small text-muted mb-1', 'Primary category'));
+    const badges = document.createElement('div');
+    badges.className = 'd-flex flex-wrap gap-1 mb-2';
+    badges.appendChild(textNode('span', 'badge bg-primary', primary));
+    section.appendChild(badges);
+    const detected = Array.isArray(multilabel.detected_categories) ? multilabel.detected_categories : [];
+    const additional = detected.filter((name) => name && name !== primary);
+    section.appendChild(textNode('div', 'small text-muted mb-1', 'Additional detected categories'));
+    const extra = document.createElement('div');
+    extra.className = 'd-flex flex-wrap gap-1 mb-2';
+    if (!additional.length) {
+        extra.appendChild(textNode('span', 'text-muted small', detected.length ? 'None' : 'No additional category passed its threshold'));
+    } else {
+        additional.forEach((name) => extra.appendChild(textNode('span', 'badge bg-light text-dark border', name)));
+    }
+    section.appendChild(extra);
+    section.appendChild(textNode('div', 'small mb-2', `Number of detected issues: ${multilabel.detected_count || 0}`));
+    const scores = multilabel.category_scores || {};
+    Object.keys(scores).forEach((name) => {
+        const score = Number(scores[name] || 0);
+        const row = document.createElement('div');
+        row.className = 'small d-flex justify-content-between';
+        row.append(textNode('span', '', name), textNode('span', '', score.toFixed(3)));
+        const barWrap = document.createElement('div');
+        barWrap.className = 'progress mb-2';
+        barWrap.style.height = '8px';
+        const bar = document.createElement('div');
+        bar.className = 'progress-bar bg-info';
+        bar.style.width = `${Math.max(0, Math.min(100, score * 100))}%`;
+        barWrap.appendChild(bar);
+        section.append(row, barWrap);
+    });
+    const departments = multilabel.suggested_departments || {};
+    if (Object.keys(departments).length) {
+        section.appendChild(textNode('div', 'small text-muted mb-1', 'Suggested departments'));
+        Object.keys(departments).forEach((name) => {
+            section.appendChild(textNode('div', 'small', `${name}: ${departments[name]}`));
+        });
+    }
+    if (multilabel.multi_category) {
+        section.appendChild(textNode('div', 'small text-muted mt-2', 'More than one issue was detected. You can edit the complaint before submitting. Additional departments are suggestions for administrator review.'));
+    } else if (multilabel.analysis_status === 'uncertain') {
+        section.appendChild(textNode('div', 'small text-muted mt-2', 'No category score reached its threshold. You can still submit this complaint for human review.'));
+    }
+    card.appendChild(section);
+}
+
+function renderSpamFeedback(spam) {
+    const box = document.getElementById('spam-feedback-box');
+    if (!box) return;
+    box.replaceChildren();
+    if (!spam) {
+        box.style.display = 'none';
+        return;
+    }
+    let tone = 'alert-warning';
+    let message = spam.reason || 'Please provide more details about your issue.';
+    if (!spam.model_available) {
+        tone = 'alert-secondary';
+        message = 'Complaint validity analysis is unavailable. You can still submit this complaint for human review.';
+    } else if (spam.label === 'genuine' && !spam.needs_review) {
+        tone = 'alert-success';
+        message = 'Your complaint appears valid.';
+    } else if (spam.label === 'meaningless' || (spam.label === 'genuine' && spam.needs_review)) {
+        tone = 'alert-warning';
+        message = 'Please provide more details about your issue.';
+    } else if (spam.label === 'spam' || spam.label === 'irrelevant') {
+        tone = 'alert-danger';
+        message = 'This complaint may contain irrelevant or repetitive text.';
+    }
+    const alert = document.createElement('div');
+    alert.className = `alert ${tone} mb-0`;
+    alert.appendChild(textNode('div', 'fw-semibold', message));
+    alert.appendChild(textNode('div', 'small mt-1', 'You can edit the complaint and still submit it for human review.'));
+    box.appendChild(alert);
+    box.style.display = 'block';
 }
 
 function bindAnalyzer(getText, inputs, button, container, spinner) {

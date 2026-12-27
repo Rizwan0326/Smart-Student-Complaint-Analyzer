@@ -6,17 +6,46 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from config import Config
 from flask_login import login_required, current_user
 from sqlalchemy import case, func
-from app.ai_records import related_suggestions
+from app.ai_records import related_suggestions, review_duplicate_pair
+from app.cluster_records import (
+    cluster_insights,
+    clustering_summary,
+    execute_clustering_run,
+    latest_completed_run,
+)
+from app.emotion_records import (
+    analyze_existing_complaints,
+    emotion_payload,
+    emotion_summary,
+    running_emotion_batch,
+)
+from app.multilabel_records import (
+    admin_multilabel_payload,
+    analyze_existing_complaints as analyze_existing_multilabel,
+    multilabel_chart_data,
+    multilabel_complaints,
+    multilabel_state,
+    multilabel_summary,
+    review_category,
+    running_multilabel_batch,
+    sync_multilabel_review,
+)
 from app.models import (
     db,
     User,
     Complaint,
     ComplaintDuplicate,
+    ComplaintEmbedding,
+    ComplaintCluster,
+    ComplaintClusterAssignment,
+    ClusteringRun,
     DepartmentOffice,
+    SpamReviewEvent,
     StudentInvite,
 )
+from ml.spam_features import SPAM_LABELS
 from app.offices import category_names, department_names, rename_department
-from ml.similarity import embedding_backend, rank_complaints
+from ml.similarity import active_model_info, embedding_backend, rank_complaints
 from app.utils import (
     INSTITUTIONAL_EMAIL_MESSAGE,
     admin_required,
@@ -115,6 +144,9 @@ def dashboard():
         avg_resolution_hours=average_resolution_hours(
             Complaint.query.filter_by(status="Resolved").all()
         ),
+        clustering=clustering_summary(),
+        emotions=emotion_summary(),
+        multilabel=multilabel_summary(),
     )
 
 
@@ -132,6 +164,8 @@ def complaints():
     semantic = request.args.get("semantic", "").strip()
     date_from = request.args.get("date_from", "").strip()
     date_to = request.args.get("date_to", "").strip()
+    spam_label = request.args.get("spam_label", "").strip()
+    spam_review = request.args.get("spam_review", "").strip()
 
     query = Complaint.query
 
@@ -156,6 +190,26 @@ def complaints():
         query = query.filter(func.date(Complaint.created_at) >= date_from)
     if _valid_day(date_to):
         query = query.filter(func.date(Complaint.created_at) <= date_to)
+    if spam_label:
+        if spam_label == "not_analyzed":
+            query = query.filter(
+                db.or_(
+                    Complaint.spam_label.is_(None),
+                    Complaint.spam_label == "",
+                    Complaint.spam_label == "not_analyzed",
+                )
+            )
+        else:
+            query = query.filter(Complaint.spam_label == spam_label)
+    if spam_review == "1":
+        query = query.filter(Complaint.needs_spam_review.is_(True))
+    elif spam_review == "0":
+        query = query.filter(
+            db.or_(
+                Complaint.needs_spam_review.is_(False),
+                Complaint.needs_spam_review.is_(None),
+            )
+        )
 
     complaint_list = query.order_by(Complaint.created_at.desc()).all()
     similarities = {}
@@ -183,6 +237,8 @@ def complaints():
         similarities=similarities,
         date_from=date_from,
         date_to=date_to,
+        selected_spam_label=spam_label,
+        selected_spam_review=spam_review,
     )
 
 
@@ -197,12 +253,21 @@ def complaint_detail(complaint_id):
         return redirect(url_for("admin.complaints"))
 
     duplicates = related_suggestions(complaint.id)
+    spam_history = (
+        SpamReviewEvent.query.filter_by(complaint_id=complaint.id)
+        .order_by(SpamReviewEvent.created_at.desc())
+        .all()
+    )
     return render_template(
         "admin/complaint_detail.html",
         complaint=complaint,
         departments=department_names(complaint.department),
         categories=category_names(),
         duplicates=duplicates,
+        spam_history=spam_history,
+        spam_labels=SPAM_LABELS,
+        emotion=emotion_payload(complaint),
+        multilabel=admin_multilabel_payload(complaint),
     )
 
 
@@ -231,7 +296,10 @@ def update_complaint(complaint_id):
         new_department = complaint.department
     record_status_change(complaint, old_status, new_status, current_user.id)
 
+    previous_category = complaint.category
     apply_category_correction(complaint, new_category, new_department)
+    if previous_category != complaint.category and complaint.multilabel_analysis_status in {"analyzed", "uncertain"}:
+        sync_multilabel_review(complaint)
     if admin_response:
         add_response(complaint, current_user, admin_response)
 
@@ -239,6 +307,96 @@ def update_complaint(complaint_id):
     db.session.commit()
 
     flash(f"Complaint #{complaint.id} updated successfully.", "success")
+    return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+
+
+@admin_bp.route("/complaints/<int:complaint_id>/spam-review", methods=["POST"])
+@login_required
+@admin_required
+def review_spam(complaint_id):
+    """Record an administrator spam decision. The original AI label stays stored."""
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        flash("Complaint not found", "danger")
+        return redirect(url_for("admin.complaints"))
+
+    action = request.form.get("action", "").strip()
+    previous = complaint.spam_label or "not_analyzed"
+    new_label = previous
+    note = request.form.get("note", "").strip()
+
+    if action == "mark_genuine":
+        new_label = "genuine"
+        complaint.spam_label = "genuine"
+        complaint.needs_spam_review = False
+        complaint.spam_reason = "An administrator marked this complaint as genuine."
+    elif action == "confirm_spam":
+        new_label = "spam"
+        complaint.spam_label = "spam"
+        complaint.needs_spam_review = False
+        complaint.spam_reason = "An administrator confirmed this complaint as spam."
+    elif action == "correct":
+        corrected = request.form.get("corrected_label", "").strip()
+        if corrected not in SPAM_LABELS:
+            flash("Choose a valid spam label.", "warning")
+            return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+        new_label = corrected
+        complaint.spam_label = corrected
+        complaint.needs_spam_review = False
+        complaint.spam_reason = "An administrator corrected the spam prediction."
+    elif action == "clear_review":
+        complaint.needs_spam_review = False
+        complaint.spam_reason = (
+            complaint.spam_reason or "An administrator removed the review flag."
+        )
+    else:
+        flash("Choose a valid spam review action.", "warning")
+        return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+
+    if not complaint.spam_original_label:
+        complaint.spam_original_label = previous
+        complaint.spam_original_confidence = complaint.spam_confidence
+
+    db.session.add(
+        SpamReviewEvent(
+            complaint_id=complaint.id,
+            actor_id=current_user.id,
+            action=action,
+            previous_label=previous,
+            new_label=new_label,
+            note=note or None,
+        )
+    )
+    complaint.updated_at = datetime.now(timezone.utc)
+    db.session.commit()
+    flash("Spam review saved. The original AI prediction is still stored.", "success")
+    return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+
+
+@admin_bp.route("/complaints/<int:complaint_id>/duplicate-review", methods=["POST"])
+@login_required
+@admin_required
+def review_duplicate(complaint_id):
+    """Record a duplicate decision. Complaints are not merged, closed, or deleted."""
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        flash("Complaint not found", "danger")
+        return redirect(url_for("admin.complaints"))
+    related_id = request.form.get("related_id", type=int)
+    action = request.form.get("action", "").strip()
+    if not related_id or related_id == complaint.id:
+        flash("Choose a related complaint to review.", "warning")
+        return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+    if not review_duplicate_pair(
+        complaint.id,
+        related_id,
+        action,
+        actor_id=current_user.id,
+        note=request.form.get("note", ""),
+    ):
+        flash("That duplicate suggestion could not be updated.", "warning")
+        return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+    flash("Duplicate review saved. No complaint was merged or deleted.", "success")
     return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
 
 
@@ -362,6 +520,32 @@ def insights():
             metrics = json.loads(report_path.read_text(encoding="utf-8"))
         except Exception:
             metrics = {}
+    spam_metrics = {}
+    spam_report = getattr(Config, "SPAM_EVALUATION_PATH", Config.MODELS_DIR / "spam_evaluation.json")
+    if spam_report.exists():
+        try:
+            spam_metrics = json.loads(spam_report.read_text(encoding="utf-8"))
+        except Exception:
+            spam_metrics = {}
+    analyzed = Complaint.query.filter(
+        Complaint.spam_label.isnot(None),
+        Complaint.spam_label != "",
+        Complaint.spam_label != "not_analyzed",
+    ).count()
+    spam_counts = {
+        "genuine": Complaint.query.filter_by(spam_label="genuine").count(),
+        "spam": Complaint.query.filter_by(spam_label="spam").count(),
+        "meaningless": Complaint.query.filter_by(spam_label="meaningless").count(),
+        "irrelevant": Complaint.query.filter_by(spam_label="irrelevant").count(),
+        "review": Complaint.query.filter(Complaint.needs_spam_review.is_(True)).count(),
+        "not_analyzed": Complaint.query.filter(
+            db.or_(
+                Complaint.spam_label.is_(None),
+                Complaint.spam_label == "",
+                Complaint.spam_label == "not_analyzed",
+            )
+        ).count(),
+    }
     return render_template(
         "admin/insights.html",
         total=total,
@@ -374,7 +558,490 @@ def insights():
         duplicates=duplicates,
         metrics=metrics,
         embedding_backend=embedding_backend(),
+        spam_analyzed=analyzed,
+        spam_counts=spam_counts,
+        spam_metrics=spam_metrics,
+        spam_chart={
+            "Genuine": spam_counts["genuine"],
+            "Spam": spam_counts["spam"],
+            "Meaningless": spam_counts["meaningless"],
+            "Irrelevant": spam_counts["irrelevant"],
+        },
+        semantic=semantic_insight_stats(),
+        clustering=clustering_summary(),
+        emotions=emotion_summary(),
+        multilabel=multilabel_summary(),
     )
+
+
+def _cluster_page_payload(run):
+    if run is None:
+        return None
+    clusters = (
+        ComplaintCluster.query.filter_by(run_id=run.id)
+        .order_by(ComplaintCluster.cluster_index)
+        .all()
+    )
+    assignments = ComplaintClusterAssignment.query.filter_by(run_id=run.id).all()
+    cards = []
+    total = run.complaint_count or len(assignments) or 1
+    scatter = []
+    centroids = {}
+    for cluster in clusters:
+        rows = [row for row in assignments if row.cluster_id == cluster.id]
+        pending = in_progress = resolved = high = 0
+        departments = {}
+        for assignment in rows:
+            complaint = assignment.complaint
+            if complaint is None:
+                continue
+            if complaint.status == "Pending":
+                pending += 1
+            elif complaint.status == "In Progress":
+                in_progress += 1
+            elif complaint.status == "Resolved":
+                resolved += 1
+            if complaint.priority == "High":
+                high += 1
+            departments[complaint.department] = departments.get(complaint.department, 0) + 1
+            if assignment.pca_x is not None and assignment.pca_y is not None:
+                scatter.append(
+                    {
+                        "x": assignment.pca_x,
+                        "y": assignment.pca_y,
+                        "cluster": cluster.cluster_index,
+                        "name": cluster.display_name,
+                        "title": complaint.title,
+                        "id": complaint.id,
+                    }
+                )
+        cards.append(
+            {
+                "cluster": cluster,
+                "percent": round((cluster.size / total) * 100, 1),
+                "pending": pending,
+                "in_progress": in_progress,
+                "resolved": resolved,
+                "high": high,
+                "departments": sorted(departments, key=departments.get, reverse=True),
+            }
+        )
+    projection = (run.metrics or {}).get("projection") or {}
+    for index, point in enumerate(projection.get("centroids") or []):
+        centroids[index] = point
+    return {
+        "run": run,
+        "cards": cards,
+        "scatter": scatter,
+        "centroids": [
+            {"x": point[0], "y": point[1], "cluster": index}
+            for index, point in centroids.items()
+        ],
+        "distribution": {card["cluster"].display_name: card["cluster"].size for card in cards},
+        "insights": cluster_insights(run),
+        "history": ClusteringRun.query.order_by(ClusteringRun.id.desc()).limit(12).all(),
+        "summary": clustering_summary(),
+    }
+
+
+@admin_bp.route("/clustering")
+@login_required
+@admin_required
+def clustering():
+    run = latest_completed_run()
+    payload = _cluster_page_payload(run)
+    return render_template(
+        "admin/clustering.html",
+        payload=payload,
+        clustering=clustering_summary(),
+        history=ClusteringRun.query.order_by(ClusteringRun.id.desc()).limit(12).all(),
+    )
+
+
+@admin_bp.route("/clustering/run", methods=["POST"])
+@login_required
+@admin_required
+def run_clustering():
+    mode = request.form.get("mode", "auto")
+    manual_k = request.form.get("manual_k", "").strip()
+    chosen = None
+    if mode == "manual":
+        from ml.clustering import validate_manual_k_basic
+
+        chosen, message = validate_manual_k_basic(manual_k)
+        if chosen is None:
+            flash(message, "warning")
+            return redirect(url_for("admin.clustering"))
+    result = execute_clustering_run(manual_k=chosen, persist=True)
+    if not result.get("ok"):
+        flash(result.get("error") or "Clustering could not be completed.", "warning")
+    else:
+        flash("Clustering run saved. Previous runs were kept.", "success")
+    return redirect(url_for("admin.clustering"))
+
+
+@admin_bp.route("/clustering/<int:cluster_id>")
+@login_required
+@admin_required
+def cluster_detail(cluster_id):
+    cluster = db.session.get(ComplaintCluster, cluster_id)
+    if cluster is None:
+        flash("That cluster was not found.", "warning")
+        return redirect(url_for("admin.clustering"))
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "").strip()
+    priority = request.args.get("priority", "").strip()
+    sort = request.args.get("sort", "distance").strip()
+    page = request.args.get("page", 1, type=int) or 1
+    query = ComplaintClusterAssignment.query.filter_by(cluster_id=cluster.id)
+    rows = query.all()
+    filtered = []
+    for assignment in rows:
+        complaint = assignment.complaint
+        if complaint is None:
+            continue
+        haystack = f"{complaint.title} {complaint.description}".lower()
+        if search and search.lower() not in haystack:
+            continue
+        if status and complaint.status != status:
+            continue
+        if priority and complaint.priority != priority:
+            continue
+        filtered.append(assignment)
+    if sort == "priority":
+        rank = {"High": 0, "Medium": 1, "Low": 2}
+        filtered.sort(key=lambda row: rank.get(row.complaint.priority, 9))
+    elif sort == "status":
+        filtered.sort(key=lambda row: row.complaint.status or "")
+    else:
+        filtered.sort(key=lambda row: row.distance if row.distance is not None else 10**9)
+    per_page = 10
+    pages = max(1, (len(filtered) + per_page - 1) // per_page)
+    page = min(max(page, 1), pages)
+    start = (page - 1) * per_page
+    representative_ids = []
+    if cluster.representative_ids:
+        try:
+            representative_ids = json.loads(cluster.representative_ids)
+        except Exception:
+            representative_ids = []
+    representatives = [
+        db.session.get(Complaint, complaint_id) for complaint_id in representative_ids
+    ]
+    return render_template(
+        "admin/cluster_detail.html",
+        cluster=cluster,
+        assignments=filtered[start : start + per_page],
+        representatives=[row for row in representatives if row is not None],
+        search=search,
+        selected_status=status,
+        selected_priority=priority,
+        sort=sort,
+        page=page,
+        pages=pages,
+        total=len(filtered),
+    )
+
+
+@admin_bp.route("/clustering/<int:cluster_id>/rename", methods=["POST"])
+@login_required
+@admin_required
+def rename_cluster(cluster_id):
+    cluster = db.session.get(ComplaintCluster, cluster_id)
+    if cluster is None:
+        flash("That cluster was not found.", "warning")
+        return redirect(url_for("admin.clustering"))
+    custom = request.form.get("custom_name", "").strip()
+    cluster.custom_name = custom[:120] or None
+    db.session.commit()
+    flash("Cluster display name saved. The generated name was kept.", "success")
+    return redirect(url_for("admin.cluster_detail", cluster_id=cluster.id))
+
+
+def _emotion_table_rows():
+    search = request.args.get("search", "").strip()
+    emotion = request.args.get("emotion", "").strip()
+    department = request.args.get("department", "").strip()
+    category = request.args.get("category", "").strip()
+    status = request.args.get("status", "").strip()
+    day = request.args.get("day", "").strip()
+    page = request.args.get("page", 1, type=int) or 1
+    query = Complaint.query.order_by(Complaint.id.desc())
+    rows = []
+    for complaint in query.all():
+        payload = emotion_payload(complaint)
+        haystack = f"{complaint.id} {complaint.title} {complaint.description}".lower()
+        if search and search.lower() not in haystack:
+            continue
+        if emotion and complaint.primary_emotion != emotion and not any(
+            (item.get("label") if isinstance(item, dict) else item) == emotion
+            for item in payload["secondary_emotions"]
+        ):
+            continue
+        if department and complaint.department != department:
+            continue
+        if category and complaint.category != category:
+            continue
+        current_status = complaint.emotion_analysis_status or "not_analyzed"
+        if status and current_status != status:
+            continue
+        if day and (not complaint.created_at or complaint.created_at.strftime("%Y-%m-%d") != day):
+            continue
+        rows.append({"complaint": complaint, "emotion": payload})
+    per_page = 12
+    pages = max(1, (len(rows) + per_page - 1) // per_page)
+    page = min(max(page, 1), pages)
+    start = (page - 1) * per_page
+    return {
+        "rows": rows[start : start + per_page],
+        "page": page,
+        "pages": pages,
+        "total": len(rows),
+        "search": search,
+        "emotion": emotion,
+        "department": department,
+        "category": category,
+        "status": status,
+        "day": day,
+    }
+
+
+@admin_bp.route("/emotions")
+@login_required
+@admin_required
+def emotions():
+    from app.emotion_records import emotion_chart_data
+    from ml.emotion_detection import model_info, supported_labels
+
+    table = _emotion_table_rows()
+    info = model_info()
+    return render_template(
+        "admin/emotions.html",
+        summary=emotion_summary(),
+        charts=emotion_chart_data(),
+        table=table,
+        model=info,
+        labels=supported_labels() or [],
+        departments=department_names(),
+        categories=category_names(),
+        running=running_emotion_batch(),
+    )
+
+
+@admin_bp.route("/emotions/analyze", methods=["POST"])
+@login_required
+@admin_required
+def analyze_emotions_route():
+    if running_emotion_batch():
+        flash("Emotion analysis is already in progress.", "warning")
+        return redirect(url_for("admin.emotions"))
+    result = analyze_existing_complaints(missing_only=True, reanalyze_version=True)
+    if not result.get("ok"):
+        flash(result.get("error") or "Emotion analysis could not be completed.", "warning")
+    elif result.get("failed"):
+        flash(f"Processed {result['processed']} complaints. {result['failed']} failed and can be retried.", "warning")
+    else:
+        flash(
+            f"Emotion analysis finished. Processed {result.get('processed', 0)} complaints.",
+            "success",
+        )
+    return redirect(url_for("admin.emotions"))
+
+
+def _multilabel_table_rows(complaints=None):
+    search = request.args.get("search", "").strip()
+    category = request.args.get("category", "").strip()
+    department = request.args.get("department", "").strip()
+    review = request.args.get("review", "").strip()
+    scope = request.args.get("scope", "").strip()
+    day = request.args.get("day", "").strip()
+    sort = request.args.get("sort", "id").strip() or "id"
+    page = request.args.get("page", 1, type=int) or 1
+    rows = []
+    if complaints is None:
+        complaints = multilabel_complaints()
+    for complaint in complaints:
+        payload = multilabel_state(complaint)
+        visible = [row.category for row in payload["visible"]]
+        additional = [name for name in visible if name != complaint.category]
+        haystack = f"{complaint.id} {complaint.title} {complaint.description}".lower()
+        if search and search.lower() not in haystack:
+            continue
+        if category and complaint.category != category and category not in visible:
+            continue
+        if department and complaint.department != department:
+            continue
+        statuses = {(row.review_status or "pending") for row in payload["rows"]}
+        if review == "awaiting" and not complaint.multilabel_needs_review:
+            continue
+        if review and review != "awaiting" and review not in statuses:
+            continue
+        if scope and scope != payload["scope"]:
+            continue
+        if day and (
+            not complaint.created_at
+            or complaint.created_at.strftime("%Y-%m-%d") != day
+        ):
+            continue
+        rows.append(
+            {
+                "complaint": complaint,
+                "additional": additional,
+                "count": len(visible),
+                "review": (
+                    "awaiting"
+                    if complaint.multilabel_needs_review
+                    else (complaint.multilabel_analysis_status or "not_analyzed")
+                ),
+                "status": complaint.multilabel_analysis_status or "not_analyzed",
+            }
+        )
+    if sort == "title":
+        rows.sort(key=lambda item: (item["complaint"].title or "").lower())
+    elif sort == "count":
+        rows.sort(key=lambda item: item["count"], reverse=True)
+    elif sort == "date":
+        rows.sort(
+            key=lambda item: item["complaint"].created_at or datetime.min,
+            reverse=True,
+        )
+    else:
+        rows.sort(key=lambda item: item["complaint"].id, reverse=True)
+    per_page = 12
+    pages = max(1, (len(rows) + per_page - 1) // per_page)
+    page = min(max(page, 1), pages)
+    start = (page - 1) * per_page
+    return {
+        "rows": rows[start : start + per_page],
+        "page": page,
+        "pages": pages,
+        "total": len(rows),
+        "search": search,
+        "category": category,
+        "department": department,
+        "review": review,
+        "scope": scope,
+        "day": day,
+        "sort": sort,
+    }
+
+
+@admin_bp.route("/multilabel")
+@login_required
+@admin_required
+def multilabel():
+    from ml.multilabel_detection import model_info
+
+    complaints = multilabel_complaints()
+    return render_template(
+        "admin/multilabel.html",
+        summary=multilabel_summary(complaints),
+        charts=multilabel_chart_data(complaints),
+        table=_multilabel_table_rows(complaints),
+        model=model_info(),
+        departments=department_names(),
+        categories=category_names(),
+        running=running_multilabel_batch(),
+    )
+
+
+@admin_bp.route("/multilabel/analyze", methods=["POST"])
+@login_required
+@admin_required
+def analyze_multilabel_route():
+    if running_multilabel_batch():
+        flash("Multi-category analysis is already in progress.", "warning")
+        return redirect(url_for("admin.multilabel"))
+    result = analyze_existing_multilabel(missing_only=True, reanalyze_version=True)
+    if not result.get("ok"):
+        flash(result.get("error") or "Multi-category analysis could not be completed.", "warning")
+    elif result.get("failed"):
+        flash(
+            f"Processed {result['processed']} complaints. {result['failed']} failed and can be retried.",
+            "warning",
+        )
+    else:
+        flash(
+            f"Multi-category analysis finished. Processed {result.get('processed', 0)} complaints.",
+            "success",
+        )
+    return redirect(url_for("admin.multilabel"))
+
+
+@admin_bp.route("/complaints/<int:complaint_id>/category-review", methods=["POST"])
+@login_required
+@admin_required
+def review_multilabel_category(complaint_id):
+    complaint = db.session.get(Complaint, complaint_id)
+    if not complaint:
+        flash("Complaint not found", "danger")
+        return redirect(url_for("admin.complaints"))
+    ok, message = review_category(
+        complaint,
+        request.form.get("action", ""),
+        category=request.form.get("category", ""),
+        actor_id=current_user.id,
+        note=request.form.get("note", ""),
+        new_primary=request.form.get("new_primary", ""),
+    )
+    flash(message, "success" if ok else "warning")
+    return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+
+
+def semantic_insight_stats():
+    """Database counts for semantic duplicate review. Suggestions are not merged."""
+    info = active_model_info()
+    pending = ComplaintDuplicate.query.filter(
+        db.or_(
+            ComplaintDuplicate.review_status.is_(None),
+            ComplaintDuplicate.review_status == "",
+            ComplaintDuplicate.review_status == "pending",
+        )
+    ).count()
+    confirmed = ComplaintDuplicate.query.filter_by(review_status="confirmed").count()
+    dismissed = ComplaintDuplicate.query.filter_by(review_status="dismissed").count()
+    analyzed = ComplaintEmbedding.query.count()
+    repeated = (
+        db.session.query(Complaint.category, func.count(ComplaintDuplicate.id))
+        .join(
+            ComplaintDuplicate,
+            ComplaintDuplicate.related_complaint_id == Complaint.id,
+        )
+        .group_by(Complaint.category)
+        .order_by(func.count(ComplaintDuplicate.id).desc())
+        .limit(8)
+        .all()
+    )
+    evaluation = {}
+    report_path = getattr(
+        Config,
+        "SEMANTIC_EVALUATION_PATH",
+        Config.MODELS_DIR / "semantic_similarity_evaluation.json",
+    )
+    if report_path.exists():
+        try:
+            evaluation = json.loads(report_path.read_text(encoding="utf-8"))
+        except Exception:
+            evaluation = {}
+    return {
+        "analyzed": analyzed,
+        "pairs": ComplaintDuplicate.query.count(),
+        "confirmed": confirmed,
+        "dismissed": dismissed,
+        "pending": pending,
+        "repeated": repeated,
+        "backend": info["backend"],
+        "available": info["available"],
+        "threshold": info["threshold"],
+        "model_name": info["model_name"],
+        "error": info["error"],
+        "evaluation": evaluation,
+        "chart": {
+            "Pending": pending,
+            "Confirmed": confirmed,
+            "Dismissed": dismissed,
+        },
+    }
 
 
 @admin_bp.route("/students")

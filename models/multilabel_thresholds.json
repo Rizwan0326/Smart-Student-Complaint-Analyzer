@@ -1,0 +1,147 @@
+{
+  "model_version": "ovr-logreg-tfidf-v1",
+  "algorithm": "One-vs-Rest Logistic Regression with TF-IDF",
+  "training_date": "2026-12-27T12:17:36Z",
+  "category_order": [
+    "Technical Support",
+    "Fee & Payment",
+    "Admissions & Registration",
+    "Attendance",
+    "Classroom & Laboratory Facilities",
+    "Academic & Examination"
+  ],
+  "dataset_size": 2888,
+  "dataset_statistics": {
+    "examples": 2888,
+    "unique_texts": 2888,
+    "groups": 1222,
+    "splits": {
+      "validation": 435,
+      "train": 2019,
+      "test": 434
+    },
+    "languages": {
+      "english": 2371,
+      "roman_urdu": 373,
+      "mixed": 144
+    },
+    "category_distribution": {
+      "Technical Support": 620,
+      "Fee & Payment": 620,
+      "Admissions & Registration": 608,
+      "Attendance": 635,
+      "Classroom & Laboratory Facilities": 604,
+      "Academic & Examination": 631
+    },
+    "cardinality": {
+      "1": 2310,
+      "2": 380,
+      "3": 144,
+      "4": 54
+    },
+    "top_combinations": [
+      [
+        "Attendance",
+        388
+      ],
+      [
+        "Fee & Payment",
+        386
+      ],
+      [
+        "Technical Support",
+        385
+      ],
+      [
+        "Admissions & Registration",
+        384
+      ],
+      [
+        "Academic & Examination",
+        384
+      ],
+      [
+        "Classroom & Laboratory Facilities",
+        383
+      ],
+      [
+        "Technical Support|Admissions & Registration",
+        26
+      ],
+      [
+        "Technical Support|Attendance",
+        26
+      ],
+      [
+        "Fee & Payment|Academic & Examination",
+        26
+      ],
+      [
+        "Admissions & Registration|Attendance",
+        26
+      ],
+      [
+        "Admissions & Registration|Academic & Examination",
+        26
+      ],
+      [
+        "Technical Support|Fee & Payment",
+        25
+      ],
+      [
+        "Technical Support|Classroom & Laboratory Facilities",
+        25
+      ],
+      [
+        "Technical Support|Academic & Examination",
+        25
+      ],
+      [
+        "Fee & Payment|Admissions & Registration",
+        25
+      ],
+      [
+        "Fee & Payment|Attendance",
+        25
+      ],
+      [
+        "Fee & Payment|Classroom & Laboratory Facilities",
+        25
+      ],
+      [
+        "Admissions & Registration|Classroom & Laboratory Facilities",
+        25
+      ],
+      [
+        "Attendance|Classroom & Laboratory Facilities",
+        25
+      ],
+      [
+        "Attendance|Academic & Examination",
+        25
+      ]
+    ]
+  },
+  "preprocessing": {
+    "function": "multilabel_preprocess",
+    "keeps_negations": true,
+    "word_ngrams": [
+      1,
+      2
+    ],
+    "char_ngrams": [
+      3,
+      5
+    ],
+    "fit_on": "train_only"
+  },
+  "thresholds": {
+    "Technical Support": 0.4,
+    "Fee & Payment": 0.2,
+    "Admissions & Registration": 0.3,
+    "Attendance": 0.3,
+    "Classroom & Laboratory Facilities": 0.3,
+    "Academic & Examination": 0.3
+  },
+  "random_state": 42
+}

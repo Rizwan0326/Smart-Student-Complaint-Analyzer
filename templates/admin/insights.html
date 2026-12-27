@@ -8,6 +8,65 @@
     <p class="text-muted small mb-0">Counts from saved complaints. Duplicate rows are suggestions only and are not merged.</p>
 </div>
 
+<div class="card mb-4">
+    <div class="card-header">Multi-Category Analysis</div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            {% if multilabel.empty %}
+            <p class="text-muted mb-0">No multi-category results have been saved yet.</p>
+            {% else %}
+            <p class="mb-1">{{ multilabel.analyzed }} complaints have multi-category results. {{ multilabel.awaiting }} are awaiting analysis.</p>
+            <p class="text-muted small mb-0">{{ multilabel.multi }} complaints currently show more than one applicable category. Additional departments are suggestions only.</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('admin.multilabel') }}" class="btn btn-outline-primary btn-sm">Open Multi-Category Analysis</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Emotion Analysis</div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            {% if emotions.empty %}
+            <p class="text-muted mb-0">No emotion results have been saved yet.</p>
+            {% else %}
+            <p class="mb-1">{{ emotions.analyzed }} complaints have emotion results. {{ emotions.awaiting }} are awaiting analysis.</p>
+            <p class="text-muted small mb-0">Most frequent predicted emotion: {{ emotions.most_frequent or 'None' }}. These labels describe submitted wording and may be incorrect.</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('admin.emotions') }}" class="btn btn-outline-primary btn-sm">Open Emotion Analysis</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">AI Clustering</div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            {% if clustering.empty %}
+            <p class="text-muted mb-0">No clustering run has been saved yet.</p>
+            {% else %}
+            <p class="mb-1">Latest run: {{ clustering.analyzed }} complaints, {{ clustering.clusters }} clusters, K={{ clustering.optimal_k }}.</p>
+            <p class="text-muted small mb-0">
+                Silhouette score: {% if clustering.silhouette is not none %}{{ '%.4f'|format(clustering.silhouette) }}{% else %}Not available{% endif %}.
+                {% if clustering.new_complaints %}
+                {{ clustering.new_complaints }} current complaint{{ 's' if clustering.new_complaints != 1 else '' }} {{ 'are' if clustering.new_complaints != 1 else 'is' }} not included in the latest run.
+                {% endif %}
+            </p>
+            {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.clustering') }}" class="btn btn-outline-primary btn-sm">Open AI Clustering</a>
+            {% if clustering.empty %}
+            <form method="POST" action="{{ url_for('admin.run_clustering') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="mode" value="auto">
+                <button class="btn btn-primary btn-sm" type="submit">Run Clustering</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-lg-3">
         <div class="card stat-card p-3 h-100">
@@ -109,6 +168,155 @@
     </div>
 </div>
 
+<div class="card mb-4">
+    <div class="card-header">AI Spam Detection</div>
+    <div class="card-body">
+        <p class="text-muted small">Counts come from saved complaints. Older rows stay not analyzed until they are scored. Evaluation scores come from the saved spam model file.</p>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Total analyzed complaints</div>
+                    <div class="fw-bold">{{ spam_analyzed }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Genuine complaints</div>
+                    <div class="fw-bold">{{ spam_counts.genuine }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Suspected spam complaints</div>
+                    <div class="fw-bold">{{ spam_counts.spam }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Meaningless complaints</div>
+                    <div class="fw-bold">{{ spam_counts.meaningless }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Irrelevant complaints</div>
+                    <div class="fw-bold">{{ spam_counts.irrelevant }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Awaiting manual review</div>
+                    <div class="fw-bold">{{ spam_counts.review }}</div>
+                </div>
+            </div>
+        </div>
+        <div style="height: 260px;" class="mb-3">
+            <canvas id="insightsSpamChart"></canvas>
+        </div>
+        {% if spam_metrics.accuracy is defined %}
+        <p class="text-muted small mb-3">{{ spam_metrics.dataset_note }} Training rows: {{ spam_metrics.train_size }}. Testing rows: {{ spam_metrics.test_size }}.</p>
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Accuracy</div>
+                    <div class="fw-bold">{{ '%.4f'|format(spam_metrics.accuracy) }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Precision</div>
+                    <div class="fw-bold">{{ '%.4f'|format(spam_metrics.macro_precision) }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Recall</div>
+                    <div class="fw-bold">{{ '%.4f'|format(spam_metrics.macro_recall) }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Macro F1 Score</div>
+                    <div class="fw-bold">{{ '%.4f'|format(spam_metrics.macro_f1) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="small text-muted">Genuine complaints classified as spam in the held-out split: {{ spam_metrics.genuine_misclassified_as_spam }}.</div>
+        {% else %}
+        <p class="text-muted mb-0">The saved spam evaluation file is missing or unreadable.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Semantic Duplicate Analysis</div>
+    <div class="card-body">
+        <p class="text-muted small">Counts come from saved suggestions and cached embeddings. Similarity scores are measurements, not probabilities. Complaints are not merged automatically.</p>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Total analyzed complaints</div>
+                    <div class="fw-bold">{{ semantic.analyzed }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Potential duplicate pairs</div>
+                    <div class="fw-bold">{{ semantic.pairs }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Confirmed duplicate pairs</div>
+                    <div class="fw-bold">{{ semantic.confirmed }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Dismissed suggestions</div>
+                    <div class="fw-bold">{{ semantic.dismissed }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Pending duplicate reviews</div>
+                    <div class="fw-bold">{{ semantic.pending }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Active embedding model</div>
+                    <div class="fw-bold fs-6">{{ semantic.backend }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Model availability</div>
+                    <div class="fw-bold">{{ 'Available' if semantic.available else 'Fallback' }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                    <div class="text-muted small">Current similarity threshold</div>
+                    <div class="fw-bold">{{ '%.2f'|format(semantic.threshold) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="small text-muted mb-3">Model name: {{ semantic.model_name }}{% if semantic.error %}. {{ semantic.error }}{% endif %}</div>
+        <div style="height: 240px;" class="mb-3">
+            <canvas id="insightsDuplicateChart"></canvas>
+        </div>
+        <div class="fw-semibold mb-2">Most frequently repeated issues</div>
+        <ul class="list-group list-group-flush">
+            {% for name, count in semantic.repeated %}
+            <li class="list-group-item d-flex justify-content-between px-0"><span>{{ name }}</span><strong>{{ count }}</strong></li>
+            {% else %}
+            <li class="list-group-item px-0 text-muted">No repeated issue has been suggested yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">Model evaluation on the held-out test split</div>
     <div class="card-body">
@@ -183,6 +391,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     initCategoryChart('insightsCategoryChart', {{ category_data | tojson }});
+    initSpamChart('insightsSpamChart', {{ spam_chart | tojson }});
+    initDuplicateChart('insightsDuplicateChart', {{ semantic.chart | tojson }});
 });
 </script>
 {% endblock %}

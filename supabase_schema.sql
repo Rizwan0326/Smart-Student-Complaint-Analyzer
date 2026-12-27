@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS complaints (
     ai_explanation TEXT,
     ai_model_version VARCHAR(80),
     predicted_at TIMESTAMP,
+    spam_label VARCHAR(30) DEFAULT 'not_analyzed',
+    spam_confidence DOUBLE PRECISION,
+    spam_reason TEXT,
+    needs_spam_review BOOLEAN DEFAULT FALSE,
+    spam_model_version VARCHAR(80),
+    spam_original_label VARCHAR(30),
+    spam_original_confidence DOUBLE PRECISION,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -47,6 +54,39 @@ ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ai_summary TEXT;
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ai_explanation TEXT;
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ai_model_version VARCHAR(80);
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS predicted_at TIMESTAMP;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS spam_label VARCHAR(30) DEFAULT 'not_analyzed';
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS spam_confidence DOUBLE PRECISION;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS spam_reason TEXT;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS needs_spam_review BOOLEAN DEFAULT FALSE;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS spam_model_version VARCHAR(80);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS spam_original_label VARCHAR(30);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS spam_original_confidence DOUBLE PRECISION;
+UPDATE complaints SET spam_label = 'not_analyzed' WHERE spam_label IS NULL OR spam_label = '';
+UPDATE complaints SET needs_spam_review = FALSE WHERE needs_spam_review IS NULL;
+
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS primary_emotion VARCHAR(40);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_score DOUBLE PRECISION;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_scores_json TEXT;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_analysis_status VARCHAR(40) DEFAULT 'not_analyzed';
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_model_name VARCHAR(160);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_model_version VARCHAR(80);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_analyzed_at TIMESTAMP;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_needs_review BOOLEAN DEFAULT FALSE;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_original_primary VARCHAR(40);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_original_score DOUBLE PRECISION;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_original_scores_json TEXT;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS emotion_original_status VARCHAR(40);
+UPDATE complaints SET emotion_analysis_status = 'not_analyzed' WHERE emotion_analysis_status IS NULL OR emotion_analysis_status = '';
+UPDATE complaints SET emotion_needs_review = FALSE WHERE emotion_needs_review IS NULL;
+
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS multilabel_analysis_status VARCHAR(40) DEFAULT 'not_analyzed';
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS multilabel_model_version VARCHAR(80);
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS multilabel_analyzed_at TIMESTAMP;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS multilabel_needs_review BOOLEAN DEFAULT FALSE;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS multilabel_original_json TEXT;
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS multilabel_detected_count INTEGER;
+UPDATE complaints SET multilabel_analysis_status = 'not_analyzed' WHERE multilabel_analysis_status IS NULL OR multilabel_analysis_status = '';
+UPDATE complaints SET multilabel_needs_review = FALSE WHERE multilabel_needs_review IS NULL;
 
 CREATE TABLE IF NOT EXISTS student_invites (
     id SERIAL PRIMARY KEY,
@@ -88,11 +128,132 @@ CREATE TABLE IF NOT EXISTS complaint_corrections (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS spam_review_events (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    actor_id INTEGER REFERENCES users(id),
+    action VARCHAR(40) NOT NULL,
+    previous_label VARCHAR(30),
+    new_label VARCHAR(30),
+    note TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS complaint_duplicates (
     id SERIAL PRIMARY KEY,
     complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
     related_complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
     similarity DOUBLE PRECISION NOT NULL,
+    detection_method VARCHAR(40),
+    model_version VARCHAR(80),
+    review_status VARCHAR(30) DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE complaint_duplicates ADD COLUMN IF NOT EXISTS detection_method VARCHAR(40);
+ALTER TABLE complaint_duplicates ADD COLUMN IF NOT EXISTS model_version VARCHAR(80);
+ALTER TABLE complaint_duplicates ADD COLUMN IF NOT EXISTS review_status VARCHAR(30) DEFAULT 'pending';
+UPDATE complaint_duplicates SET review_status = 'pending' WHERE review_status IS NULL OR review_status = '';
+
+CREATE TABLE IF NOT EXISTS complaint_embeddings (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    embedding TEXT NOT NULL,
+    model_name VARCHAR(160) NOT NULL,
+    model_version VARCHAR(80) NOT NULL,
+    text_fingerprint VARCHAR(64) NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS duplicate_review_events (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    related_complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    actor_id INTEGER REFERENCES users(id),
+    action VARCHAR(40) NOT NULL,
+    previous_status VARCHAR(30),
+    new_status VARCHAR(30),
+    note TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clustering_runs (
+    id SERIAL PRIMARY KEY,
+    status VARCHAR(20) NOT NULL DEFAULT 'running',
+    selected_k INTEGER,
+    selection_method VARCHAR(30),
+    embedding_backend VARCHAR(40),
+    embedding_model VARCHAR(160),
+    model_version VARCHAR(80),
+    complaint_count INTEGER,
+    excluded_count INTEGER,
+    silhouette DOUBLE PRECISION,
+    davies_bouldin DOUBLE PRECISION,
+    calinski_harabasz DOUBLE PRECISION,
+    inertia DOUBLE PRECISION,
+    iterations INTEGER,
+    execution_time DOUBLE PRECISION,
+    elbow_k INTEGER,
+    warning TEXT,
+    explanation TEXT,
+    metrics_json TEXT,
+    error_message TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE TABLE IF NOT EXISTS complaint_clusters (
+    id SERIAL PRIMARY KEY,
+    run_id INTEGER NOT NULL REFERENCES clustering_runs(id) ON DELETE CASCADE,
+    cluster_index INTEGER NOT NULL,
+    generated_name VARCHAR(120) NOT NULL,
+    custom_name VARCHAR(120),
+    keywords TEXT,
+    centroid TEXT,
+    size INTEGER NOT NULL DEFAULT 0,
+    average_distance DOUBLE PRECISION,
+    silhouette DOUBLE PRECISION,
+    representative_ids TEXT
+);
+
+CREATE TABLE IF NOT EXISTS complaint_cluster_assignments (
+    id SERIAL PRIMARY KEY,
+    run_id INTEGER NOT NULL REFERENCES clustering_runs(id) ON DELETE CASCADE,
+    cluster_id INTEGER NOT NULL REFERENCES complaint_clusters(id) ON DELETE CASCADE,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    distance DOUBLE PRECISION,
+    silhouette DOUBLE PRECISION,
+    pca_x DOUBLE PRECISION,
+    pca_y DOUBLE PRECISION
+);
+
+CREATE TABLE IF NOT EXISTS complaint_category_predictions (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    category VARCHAR(80) NOT NULL,
+    prediction_score DOUBLE PRECISION,
+    selected_threshold DOUBLE PRECISION,
+    suggested_department VARCHAR(100),
+    model_version VARCHAR(80) NOT NULL DEFAULT 'ovr-logreg-tfidf-v1',
+    review_status VARCHAR(30) DEFAULT 'pending',
+    is_primary_prediction BOOLEAN DEFAULT FALSE,
+    source VARCHAR(20) DEFAULT 'model',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (complaint_id, category, model_version)
+);
+
+CREATE TABLE IF NOT EXISTS complaint_category_review_events (
+    id SERIAL PRIMARY KEY,
+    complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+    actor_id INTEGER REFERENCES users(id),
+    action VARCHAR(40) NOT NULL,
+    category VARCHAR(80),
+    previous_status VARCHAR(30),
+    new_status VARCHAR(30),
+    previous_primary VARCHAR(80),
+    new_primary VARCHAR(80),
+    note TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

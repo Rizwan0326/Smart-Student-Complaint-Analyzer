@@ -18,6 +18,15 @@
             <a class="nav-link {% if request.endpoint == 'admin.insights' %}active{% endif %}" href="{{ url_for('admin.insights') }}">{{ nav_icon('stars') }}AI Insights</a>
         </li>
         <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ['admin.clustering', 'admin.cluster_detail'] %}active{% endif %}" href="{{ url_for('admin.clustering') }}">{{ nav_icon('diagram-3') }}AI Clustering</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.emotions' %}active{% endif %}" href="{{ url_for('admin.emotions') }}">{{ nav_icon('emoji-smile') }}Emotion Analysis</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'admin.multilabel' %}active{% endif %}" href="{{ url_for('admin.multilabel') }}">{{ nav_icon('tags') }}Multi-Category Analysis</a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link {% if request.endpoint == 'admin.students' %}active{% endif %}" href="{{ url_for('admin.students') }}">{{ nav_icon('mortarboard') }}Students</a>
         </li>
         <li class="nav-item">

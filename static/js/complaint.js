@@ -160,6 +160,7 @@ function renderNLPResult(result, targetContainerId) {
 
     renderSpamFeedback(result.spam);
     renderDetectedIssues(result.multilabel, card);
+    renderDetectedEntities(result.ner, card);
 
     const details = document.createElement('div');
     details.className = 'mt-3 pt-2 border-top small text-muted';
@@ -228,6 +229,34 @@ function renderDetectedIssues(multilabel, card) {
     } else if (multilabel.analysis_status === 'uncertain') {
         section.appendChild(textNode('div', 'small text-muted mt-2', 'No category score reached its threshold. You can still submit this complaint for human review.'));
     }
+    card.appendChild(section);
+}
+
+function renderDetectedEntities(ner, card) {
+    if (!card) return;
+    const section = document.createElement('div');
+    section.className = 'mt-3 pt-2 border-top';
+    section.appendChild(textNode('div', 'fw-semibold mb-2', 'AI Detected Information'));
+    if (!ner || ner.model_available === false) {
+        section.appendChild(textNode('div', 'small text-muted', 'Entity extraction is unavailable. The complaint text is unchanged.'));
+        card.appendChild(section);
+        return;
+    }
+    const highlight = document.createElement('div');
+    highlight.className = 'p-2 rounded mb-2';
+    const source = ner.source_text || '';
+    if (window.NerUI && source) {
+        window.NerUI.renderHighlighted(highlight, source, ner.entities || []);
+    } else {
+        highlight.textContent = source;
+    }
+    section.appendChild(highlight);
+    const cards = document.createElement('div');
+    cards.className = 'ner-card-grid';
+    if (window.NerUI) {
+        window.NerUI.renderCards(cards, ner.grouped_entities || {});
+    }
+    section.appendChild(cards);
     card.appendChild(section);
 }
 

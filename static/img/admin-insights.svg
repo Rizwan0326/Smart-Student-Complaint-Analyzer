@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" role="img" aria-labelledby="insightTitle">
+  <title id="insightTitle">Administrator insights and review tools</title>
+  <rect width="520" height="280" rx="22" fill="#102744"/>
+  <text x="28" y="42" fill="#9fdfff" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">ADMIN REVIEW DESK</text>
+  <rect x="28" y="62" width="150" height="86" rx="14" fill="#17375f"/>
+  <text x="44" y="92" fill="#9bb4d0" font-family="Segoe UI, sans-serif" font-size="12">Clusters</text>
+  <text x="44" y="122" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">K-Means</text>
+  <rect x="190" y="62" width="150" height="86" rx="14" fill="#17375f"/>
+  <text x="206" y="92" fill="#9bb4d0" font-family="Segoe UI, sans-serif" font-size="12">Duplicates</text>
+  <text x="206" y="122" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">BERT</text>
+  <rect x="352" y="62" width="140" height="86" rx="14" fill="#17375f"/>
+  <text x="368" y="92" fill="#9bb4d0" font-family="Segoe UI, sans-serif" font-size="12">Entities</text>
+  <text x="368" y="122" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">CRF</text>
+  <rect x="28" y="166" width="464" height="86" rx="14" fill="#17375f"/>
+  <rect x="48" y="214" width="28" height="22" rx="4" fill="#59e3ff"/>
+  <rect x="88" y="196" width="28" height="40" rx="4" fill="#3d7dff"/>
+  <rect x="128" y="186" width="28" height="50" rx="4" fill="#59e3ff"/>
+  <rect x="168" y="204" width="28" height="32" rx="4" fill="#8cb4ff"/>
+  <rect x="208" y="178" width="28" height="58" rx="4" fill="#3d7dff"/>
+  <text x="260" y="204" fill="#d7e8fb" font-family="Segoe UI, sans-serif" font-size="14">Human review stays in control.</text>
+  <text x="260" y="226" fill="#9bb4d0" font-family="Segoe UI, sans-serif" font-size="13">AI suggestions never change routing alone.</text>
+</svg>

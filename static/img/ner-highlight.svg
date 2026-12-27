@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" role="img" aria-labelledby="nerTitle">
+  <title id="nerTitle">Named entity highlighting in a complaint</title>
+  <rect width="520" height="280" rx="22" fill="#102744"/>
+  <text x="28" y="42" fill="#9fdfff" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">AI DETECTED INFORMATION</text>
+  <rect x="28" y="62" width="464" height="86" rx="14" fill="#17375f"/>
+  <text x="46" y="98" fill="#d7e8fb" font-family="Segoe UI, sans-serif" font-size="16">The</text>
+  <rect x="78" y="80" width="92" height="26" rx="6" fill="#ffbf80"/>
+  <text x="88" y="98" fill="#08111f" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">projector</text>
+  <text x="180" y="98" fill="#d7e8fb" font-family="Segoe UI, sans-serif" font-size="16">in</text>
+  <rect x="204" y="80" width="92" height="26" rx="6" fill="#c4a6ff"/>
+  <text x="214" y="98" fill="#08111f" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">Room 204</text>
+  <text x="306" y="98" fill="#d7e8fb" font-family="Segoe UI, sans-serif" font-size="16">of</text>
+  <rect x="330" y="80" width="78" height="26" rx="6" fill="#8cb4ff"/>
+  <text x="342" y="98" fill="#08111f" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">Block B</text>
+  <text x="46" y="128" fill="#d7e8fb" font-family="Segoe UI, sans-serif" font-size="16">is broken.</text>
+  <g font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">
+    <rect x="28" y="170" width="108" height="36" rx="10" fill="#8cb4ff"/>
+    <text x="46" y="193" fill="#08111f">Building</text>
+    <rect x="148" y="170" width="88" height="36" rx="10" fill="#c4a6ff"/>
+    <text x="168" y="193" fill="#08111f">Room</text>
+    <rect x="248" y="170" width="112" height="36" rx="10" fill="#ffbf80"/>
+    <text x="264" y="193" fill="#08111f">Equipment</text>
+    <rect x="372" y="170" width="120" height="36" rx="10" fill="#7eddd3"/>
+    <text x="396" y="193" fill="#08111f">Location</text>
+  </g>
+  <text x="28" y="242" fill="#9bb4d0" font-family="Segoe UI, sans-serif" font-size="13">CRF extraction keeps original wording and character offsets.</text>
+</svg>

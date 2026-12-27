@@ -149,24 +149,27 @@
     </main>
 
     <!-- Footer -->
+    {% block footer %}
     <footer>
         <div class="container text-center">
             <div class="row align-items-center">
                 <div class="col-md-6 text-md-start mb-2 mb-md-0">
-                    <strong>Smart Student Complaint Analyzer</strong> &copy; 2026 &bull; College NLP Mini-Project
+                    <strong>Smart Student Complaint Analyzer</strong> &copy; 2027
                 </div>
                 <div class="col-md-6 text-md-end">
                     <span class="badge bg-light text-dark border me-1"><i class="bi bi-cpu me-1"></i>TF-IDF & Naive Bayes</span>
+                    <span class="badge bg-light text-dark border me-1"><i class="bi bi-bounding-box me-1"></i>CRF Entity Extraction</span>
                     <span class="badge bg-light text-dark border"><i class="bi bi-chat-heart me-1"></i>VADER Sentiment</span>
                 </div>
             </div>
         </div>
     </footer>
+    {% endblock %}
 
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}?v=6"></script>
-    <script src="{{ url_for('static', filename='js/complaint.js') }}?v=9"></script>
+    <script src="{{ url_for('static', filename='js/complaint.js') }}?v=10"></script>
     <script src="{{ url_for('static', filename='js/charts.js') }}?v=11"></script>
     <script src="{{ url_for('static', filename='js/ner.js') }}?v=2"></script>
     {% block scripts %}{% endblock %}

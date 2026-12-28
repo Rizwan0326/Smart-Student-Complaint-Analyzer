@@ -100,6 +100,7 @@ def api_analyze_text():
     result = analyze_complaint(text, include_emotion=False)
     public = dict(result)
     public.pop("emotion", None)
+    # Run the separate CRF entity-extraction model for the preview response.
     public["ner"] = extract_entities(text)
     return jsonify(public), 200
 
@@ -125,6 +126,7 @@ def api_ner_preview():
     available = True
     version = ""
     for name, text in fields.items():
+        # Run the CRF model separately on each non-empty complaint field.
         result = extract_entities(text) if text.strip() else {
             "entities": [],
             "grouped_entities": {},
@@ -263,6 +265,7 @@ def api_create_complaint():
         return _error(description_error, 400)
 
     source_text = f"{title}. {description}"
+    # Run the same full complaint-analysis pipeline used by the student form.
     analysis = analyze_complaint(source_text)
     complaint = Complaint(
         student_id=current_user.id,
@@ -290,6 +293,7 @@ def api_create_complaint():
         db.session.rollback()
         current_app.logger.exception("Complaint create failed")
         return _error("The complaint could not be saved.", 500)
+    # Post-save pipelines persist multi-label and NER results, then find similar complaints.
     persist_pending_multilabel(complaint, analysis)
     persist_pending_ner(complaint)
     record_duplicate_suggestions(complaint, source_text)

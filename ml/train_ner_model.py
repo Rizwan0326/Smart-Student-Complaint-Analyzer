@@ -204,6 +204,7 @@ def evaluate_entities(rows, predictor) -> dict:
     }
 
 
+# ML TRAINING START: fit the CRF sequence tagger on token features and BIO labels.
 def train_crf(rows, params):
     model = sklearn_crfsuite.CRF(
         algorithm=params["algorithm"],

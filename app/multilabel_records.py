@@ -149,6 +149,7 @@ def apply_multilabel_result(complaint: Complaint, result: dict, preserve_reviews
     db.session.flush()
 
 
+# MULTI-LABEL PIPELINE: infer additional categories and persist them without replacing the primary category.
 def analyze_complaint_multilabel(complaint: Complaint, text: str = None, preserve_reviews=True) -> dict:
     source = text or f"{complaint.title or ''}. {complaint.description or ''}"
     result = detect_multiple_categories(source, existing_primary=complaint.category)

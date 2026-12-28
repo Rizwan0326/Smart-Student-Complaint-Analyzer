@@ -78,6 +78,7 @@ def execute_clustering_run(manual_k=None, persist=True, generate_missing=True):
         db.session.commit()
 
     try:
+        # Invoke the embedding/K-Means pipeline, then persist its run and cluster results.
         complaints = Complaint.query.order_by(Complaint.id).all()
         result = run_clustering_analysis(
             complaints,

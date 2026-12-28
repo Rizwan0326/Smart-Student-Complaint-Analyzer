@@ -262,6 +262,7 @@ def grouped_model_scores(train):
     }
 
 
+# SMART-REPLY TRAINING PIPELINE: compare intent classifiers, calibrate the selected SVM, and save its artifacts.
 def train_and_evaluate():
     frame = load_dataset()
     assert_group_separation(frame)
@@ -305,6 +306,7 @@ def train_and_evaluate():
     )
     logistic.fit(x_train, y_train)
 
+    # Candidate smart-reply model; calibration below enables intent confidence scoring.
     linear_svm = LinearSVC(
         class_weight="balanced",
         random_state=42,

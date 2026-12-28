@@ -73,6 +73,7 @@ def prediction_payload(row):
 
 def generate_for_complaint(complaint, actor):
     """Run the trained model and store the recommendation. Do not send a reply."""
+    # Smart-reply inference pipeline returns a draft; it never sends or applies it automatically.
     result = recommend_smart_reply(complaint_text(complaint))
     if not result.get("model_available") and not result.get("urgent_human_review"):
         return {**result, "prediction_id": None}

@@ -136,6 +136,7 @@ def _merge_predictions(complaint, fields, extracted, version):
     _sync_state(complaint)
 
 
+# NER PERSISTENCE PIPELINE: extract entities per complaint field, preserve reviews, and save results.
 def analyze_complaint_entities(complaint: Complaint, preserve_reviews=True) -> dict:
     """Compute all fields before writing.
 

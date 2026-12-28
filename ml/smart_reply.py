@@ -153,6 +153,7 @@ def reset_smart_reply_cache():
         _INFERENCE_TIMES = []
 
 
+# ML MODEL START: load the calibrated SVM, TF-IDF vectorizer, intent encoder, and threshold.
 def load_smart_reply_assets():
     """Load and cache the trained SVM artifacts. Missing files are not fatal."""
     global _MODEL, _VECTORIZER, _ENCODER, _METADATA, _LOADED, _LOAD_ERROR
@@ -275,6 +276,7 @@ def _unavailable(started, version, urgent):
     return result
 
 
+# SMART-REPLY PIPELINE START: score complaint intent, apply safety/review checks, and select reviewed templates.
 def recommend_smart_reply(complaint_text):
     """Keep internal warnings separate from text that can be sent to a student."""
     started = time.perf_counter()

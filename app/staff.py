@@ -118,6 +118,7 @@ def generate_smart_reply(complaint_id):
         "department": complaint.department,
         "admin_response": complaint.admin_response,
     }
+    # Run smart-reply inference for a staff-reviewed draft only.
     payload = generate_for_complaint(complaint, current_user)
     db.session.refresh(complaint)
     payload["complaint_unchanged"] = (

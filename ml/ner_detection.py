@@ -67,6 +67,7 @@ def reset_ner_cache():
         _CACHE.update({"model": None, "metadata": None, "error": None, "loaded": False})
 
 
+# ML MODEL START: load the trained CRF named-entity model and its metadata.
 def load_ner_assets():
     with _LOCK:
         if _CACHE["loaded"]:
@@ -163,6 +164,7 @@ def _marginals(model, features, tags):
     return scores
 
 
+# NER PIPELINE START: tokenize complaint text, run CRF tagging, and group safe entity spans.
 def extract_entities(text):
     """Extract entities from complaint text with the trained CRF model."""
     started = time.perf_counter()

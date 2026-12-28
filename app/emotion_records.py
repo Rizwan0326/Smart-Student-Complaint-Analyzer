@@ -43,6 +43,7 @@ def apply_emotion_result(complaint: Complaint, result: dict) -> None:
         complaint.emotion_original_status = complaint.emotion_analysis_status
 
 
+# EMOTION PIPELINE: run emotion inference and apply the result to the complaint record.
 def analyze_complaint_emotions(complaint: Complaint, text: str = None) -> dict:
     source = text or f"{complaint.title or ''}. {complaint.description or ''}"
     result = analyze_emotions(source)

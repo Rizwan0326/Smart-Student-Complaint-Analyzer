@@ -129,6 +129,7 @@ def record_duplicate_suggestions(complaint: Complaint, source_text: str) -> list
     """Store similar complaints for admin review. Never merges or deletes rows."""
     try:
         others = Complaint.query.filter(Complaint.id != complaint.id).all()
+        # SEMANTIC-SIMILARITY PIPELINE: embed the new complaint and rank it against existing complaints.
         embedding_for_text(source_text, complaint_id=complaint.id)
         candidates = [
             {

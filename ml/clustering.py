@@ -592,6 +592,7 @@ def cluster_complaints(matrix, rows, manual_k=None) -> dict:
 def run_clustering_analysis(
     complaints, manual_k=None, generate_missing=True, persist_cache=True
 ) -> dict:
+    # CLUSTERING PIPELINE START: prepare complaints, create embeddings, select k, fit K-Means, and evaluate.
     prepared = prepare_complaint_rows(complaints)
     prepared["missing_embedding_count"] = 0
     prepared["assigned_count"] = 0

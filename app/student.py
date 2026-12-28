@@ -105,7 +105,7 @@ def new_complaint():
                 location=location,
             )
 
-        # Full NLP Analysis Pipeline
+        # Full NLP model pipeline starts: analyze complaint text for the primary fields.
         full_text = (
             f"{title}. {description}"
             if location == ""
@@ -139,6 +139,7 @@ def new_complaint():
         db.session.flush()
         record_initial_status(complaint, current_user.id)
         db.session.commit()
+        # Post-save pipelines persist multi-label and NER results, then find similar complaints.
         persist_pending_multilabel(complaint, analysis)
         persist_pending_ner(complaint)
         record_duplicate_suggestions(complaint, full_text)

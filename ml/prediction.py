@@ -344,6 +344,7 @@ def predict_category(text: str) -> tuple:
     percentage. Those scores are not calibrated probabilities.
     Returns: (category: str, confidence: float or None)
     """
+    # MODEL INFERENCE START: preprocess and classify with the saved category model.
     model, vectorizer = load_ml_assets()
     processed_text = preprocess_pipeline(text)
 
@@ -367,6 +368,8 @@ def predict_category(text: str) -> tuple:
         return "Other", None
 
 
+# NLP PIPELINE START: combine category, sentiment, priority, routing, spam,
+# emotion, and multi-label inference into one complaint analysis result.
 def analyze_complaint(text: str, *, include_emotion=True) -> dict:
     """
     Full End-to-End NLP Pipeline:
@@ -402,6 +405,7 @@ def analyze_complaint(text: str, *, include_emotion=True) -> dict:
             "multilabel": _multilabel_result(text, existing_primary="Other"),
         }
 
+    # Core pipeline: run primary category classification, then sentiment and priority.
     category, confidence = predict_category(text)
     sentiment_result = analyze_sentiment(text)
     sentiment_label = sentiment_result["sentiment"]
@@ -447,6 +451,7 @@ def analyze_complaint(text: str, *, include_emotion=True) -> dict:
         print(f"Summary skipped: {exc}")
         summary = ""
 
+    # Specialist model stage: add spam, emotion, and multi-label outputs independently.
     try:
         spam = detect_spam(text)
     except Exception as exc:
@@ -476,6 +481,7 @@ def analyze_complaint(text: str, *, include_emotion=True) -> dict:
     }
 
 
+# SPECIALIST MODEL PIPELINE: add independent category labels without replacing the primary label.
 def _multilabel_result(text: str, existing_primary: str = None) -> dict:
     """Multi-label categories stay separate from the stored primary category."""
     try:
@@ -504,6 +510,7 @@ def _multilabel_result(text: str, existing_primary: str = None) -> dict:
         }
 
 
+# SPECIALIST MODEL PIPELINE: analyze emotion separately from category and priority.
 def _emotion_result(text: str) -> dict:
     """Emotion detection stays separate from category, priority, and status."""
     try:
